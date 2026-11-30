@@ -174,6 +174,9 @@ input[type="checkbox"]{width:18px;min-height:18px;accent-color:var(--blue)}
 .register-dialog-header p:last-child{margin:0;color:var(--muted)}
 .register-form{max-width:560px;margin:0 auto}
 .register-form label{margin-top:11px}
+.register-name-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(105px,.62fr);gap:12px}
+.register-name-fields>div{min-width:0}
+.register-name-fields label{display:block}
 .password-field-wrap{display:flex;min-height:46px;align-items:center;overflow:hidden;border:1px solid #cbd6e4;border-radius:10px;background:white;transition:border-color .15s ease,box-shadow .15s ease}
 .password-field-wrap:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px rgba(29,79,145,.1)}
 .password-field-wrap input{min-width:0;flex:1;border:0;background:transparent;box-shadow:none}
@@ -1159,6 +1162,258 @@ body.modal-open{overflow:hidden}
 .auth-theme-picker{justify-content:flex-end;margin-bottom:18px}
 .dashboard-theme-picker{padding-left:10px;border-left:1px solid var(--line)}
 @media(max-width:760px){.dashboard-theme-picker{padding-left:0;border:0}.theme-toggle{width:66px;min-height:38px}}
+
+/* C.R.A.I. visual refresh: calm campus colors, clear surfaces, and subtle depth. */
+:root{
+  --navy:#132f53;
+  --navy-deep:#0b1d35;
+  --blue:#245b98;
+  --gold:#e7b94c;
+  --paper:#fff;
+  --canvas:#f2f6fb;
+  --ink:#1b2f48;
+  --muted:#687c95;
+  --line:#dce6f1;
+  --shadow:0 18px 46px rgba(17,45,78,.075);
+  --radius:20px;
+}
+body{background:radial-gradient(ellipse at 92% 8%,rgba(220,233,250,.54),transparent 32%),var(--canvas);letter-spacing:.002em}
+button{border-radius:13px;box-shadow:0 5px 12px rgba(18,58,101,.08)}
+button.ghost{box-shadow:0 2px 7px rgba(18,58,101,.035)}
+button:hover{box-shadow:0 9px 22px rgba(16,45,86,.16)}
+input,select,textarea{border-radius:12px}
+.auth-layout{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 85% 8%,rgba(220,233,250,.58),transparent 36%),var(--paper)}
+.auth-brand{isolation:isolate;background:linear-gradient(145deg,#102a4e 0%,#194a7b 62%,#246599 100%)}
+.auth-brand:before{z-index:-1;animation:auth-orbit 24s ease-in-out infinite alternate}
+.auth-brand:after{z-index:-1;animation:auth-orbit 18s ease-in-out infinite alternate-reverse}
+.auth-desk-art{position:absolute;right:4%;bottom:7%;z-index:-1;width:min(46%,400px);height:310px;opacity:.62;pointer-events:none}
+.desk-paper{position:absolute;right:6%;bottom:6%;width:68%;height:74%;overflow:hidden;border:1px solid rgba(255,255,255,.48);border-radius:14px;background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(235,242,250,.84));box-shadow:0 25px 65px rgba(3,17,36,.22)}
+.desk-paper:before{position:absolute;inset:26% 12% auto;height:1px;background:rgba(52,93,137,.2);box-shadow:0 24px rgba(52,93,137,.16),0 48px rgba(52,93,137,.16),0 72px rgba(52,93,137,.16),0 96px rgba(52,93,137,.16);content:""}
+.desk-paper-back{right:15%;bottom:12%;transform:rotate(-8deg);animation:paper-drift 8s ease-in-out infinite}
+.desk-paper-front{right:2%;bottom:4%;transform:rotate(5deg);animation:paper-drift 9s ease-in-out infinite reverse}
+.desk-pencil{position:absolute;top:8%;right:17%;width:18px;height:76%;border:1px solid rgba(255,255,255,.64);border-radius:10px;background:linear-gradient(90deg,#c99936 0 20%,#f2d172 21% 78%,#a97722 79%);box-shadow:0 13px 28px rgba(3,17,36,.26);transform:rotate(31deg);transform-origin:center;animation:pencil-hover 6s ease-in-out infinite}
+.desk-pencil:before{position:absolute;top:-15px;left:-1px;width:18px;height:17px;border-radius:9px 9px 2px 2px;background:#f4dfe0;content:""}
+.desk-pencil:after{position:absolute;bottom:-10px;left:4px;border-right:5px solid transparent;border-bottom:10px solid #e5c6a4;border-left:5px solid transparent;content:""}
+.auth-main{position:relative;isolation:isolate;background:transparent}
+.auth-main:before{position:absolute;top:8%;right:8%;z-index:-1;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(222,235,251,.7),rgba(222,235,251,0) 70%);content:"";pointer-events:none}
+.auth-content{position:relative;padding:clamp(24px,3vw,40px);border:1px solid rgba(215,227,241,.82);border-radius:26px;background:rgba(255,255,255,.78);box-shadow:0 24px 70px rgba(20,51,85,.09);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.auth-heading{margin-bottom:24px}
+.auth-heading h2{color:var(--navy);letter-spacing:-.045em}
+.auth-heading .sub{font-size:.76rem;font-weight:850;letter-spacing:.13em}
+.auth-form label{margin-top:12px}
+.auth-form .full{min-height:49px;margin-top:14px}
+.auth-mobile-brand{margin-bottom:24px!important}
+.register-dialog{border-radius:26px;background:var(--paper);box-shadow:0 32px 100px rgba(3,14,30,.34)}
+.dashboard-topbar{background:color-mix(in srgb,var(--paper) 91%,transparent);box-shadow:0 7px 24px rgba(14,39,69,.045)}
+.dashboard-app-shell{gap:clamp(22px,3vw,42px)}
+.dashboard-sidebar{padding:16px 12px 12px;border:1px solid rgba(216,228,241,.82);border-radius:20px;background:color-mix(in srgb,var(--paper) 91%,transparent);box-shadow:0 12px 32px rgba(18,47,79,.045);backdrop-filter:blur(14px)}
+.sidebar-section-divider{border-color:var(--line)}
+.sidebar-link{min-height:48px;border-radius:14px}
+.sidebar-link.active{box-shadow:inset 3px 0 var(--gold)}
+.dashboard-content-grid .welcome-panel{border:1px solid rgba(255,255,255,.18);border-radius:24px;background:radial-gradient(circle at 88% 4%,rgba(255,255,255,.13),transparent 30%),linear-gradient(120deg,#102a4e,#1b4f83 64%,#286a9a);box-shadow:0 22px 42px rgba(16,45,86,.17)}
+.welcome-copy h1{letter-spacing:-.05em}
+.dashboard-page-card,.rail-card,.request-card,.tutor-result,.session-evaluation-card,.profile-detail,.resource-card,.session-quiz-run{border-color:color-mix(in srgb,var(--line) 86%,white);border-radius:20px;box-shadow:0 10px 30px rgba(17,45,78,.055)}
+.dashboard-page-card{background:linear-gradient(145deg,var(--paper),color-mix(in srgb,var(--paper) 96%,#e9f1fb))}
+.rail-card{transition:transform .18s ease,box-shadow .18s ease}
+.rail-card:hover{transform:translateY(-2px);box-shadow:0 15px 32px rgba(17,45,78,.09)}
+.request-card{padding:22px;background:linear-gradient(145deg,var(--paper),color-mix(in srgb,var(--paper) 96%,#eaf2fc))}
+.tutor-result{padding:20px;border-radius:18px}
+.tutor-result:hover{transform:translateY(-3px);box-shadow:0 18px 34px rgba(17,45,78,.11)}
+.tutor-calendar-weekdays{background:color-mix(in srgb,var(--canvas) 85%,var(--paper));border-color:var(--line)}
+.tutor-calendar-day{border-color:var(--line)}
+.public-profile-modal,.quiz-dialog,.evaluation-dialog,.profile-photo-modal,.learner-profile-modal{border-radius:24px;box-shadow:0 30px 90px rgba(5,19,39,.26)}
+.session-chat-window,.video-call-chat-panel{border-color:rgba(255,255,255,.9);box-shadow:0 25px 70px rgba(8,27,51,.28)}
+.sidebar-logout{border-radius:13px}
+.toast,.empty-state{border-radius:16px}
+@keyframes auth-orbit{to{transform:translate(-18px,-12px) scale(1.025)}}
+@keyframes paper-drift{0%,100%{translate:0 0}50%{translate:0 -9px}}
+@keyframes pencil-hover{0%,100%{translate:0 0;rotate:-1deg}50%{translate:-5px -7px;rotate:2deg}}
+:root[data-theme="dark"] .auth-content,:root[data-theme="night"] .auth-content{border-color:var(--line);background:color-mix(in srgb,var(--paper) 90%,transparent)}
+:root[data-theme="dark"] .auth-layout,:root[data-theme="night"] .auth-layout{background:radial-gradient(ellipse at 85% 8%,rgba(70,102,145,.18),transparent 36%),var(--canvas)}
+:root[data-theme="dark"] .dashboard-sidebar,:root[data-theme="night"] .dashboard-sidebar{border-color:var(--line);background:color-mix(in srgb,var(--paper) 94%,transparent)}
+:root[data-theme="dark"] .dashboard-page-card,:root[data-theme="night"] .dashboard-page-card,:root[data-theme="dark"] .request-card,:root[data-theme="night"] .request-card{background:linear-gradient(145deg,var(--paper),color-mix(in srgb,var(--paper) 94%,#283d58))}
+@media(max-width:760px){.dashboard-sidebar{padding:11px;border-radius:17px}.dashboard-sidebar .sidebar-account{border-radius:13px}}
+@media(max-width:640px){.auth-content{padding:22px 18px;border-radius:22px}.auth-mobile-brand{margin-bottom:20px!important}.auth-layout{background:radial-gradient(ellipse at 100% 0,rgba(218,232,250,.7),transparent 35%),var(--canvas)}}
+@media(prefers-reduced-motion:no-preference){.auth-desk-art{animation:art-fade 1.2s ease-out both}}
+@keyframes art-fade{from{opacity:0;transform:translateY(10px)}to{opacity:.62;transform:translateY(0)}}
+
+/* Finish the shared visual language across the learning, matching, and session flows. */
+.auth-desk-art{z-index:0}
+.auth-brand>.brand-mark,.auth-brand>.brand-copy,.auth-brand>.brand-foot{position:relative;z-index:1}
+.auth-brand>.brand-mark{align-self:flex-start;padding:9px 13px 9px 9px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(255,255,255,.07);backdrop-filter:blur(10px)}
+.auth-brand>.brand-mark .brand-seal{width:42px;height:42px}
+.brand-copy .eyebrow{max-width:390px;font-size:.76rem;font-weight:850;letter-spacing:.15em;line-height:1.55}
+.brand-rule{height:4px;box-shadow:0 0 18px rgba(231,185,76,.3)}
+.auth-brand>.brand-foot{padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}
+.auth-content:after{position:absolute;top:0;right:28px;width:68px;height:3px;border-radius:0 0 5px 5px;background:linear-gradient(90deg,var(--gold),#f3d883);content:""}
+.auth-heading h2{font-size:clamp(1.8rem,3vw,2.25rem)}
+.auth-form>label{color:var(--navy);font-size:.83rem}
+.auth-form input{background:color-mix(in srgb,var(--paper) 94%,var(--canvas))}
+.auth-form .full{background:linear-gradient(125deg,#2865a5,#194979);box-shadow:0 9px 20px rgba(29,79,145,.2)}
+.auth-switch{font-size:.86rem}
+.dashboard-topbar{min-height:76px}
+.dashboard-topbar .nav-brand{letter-spacing:-.015em}
+.dashboard-topbar .nav-mark{padding:2px;border:1px solid rgba(231,185,76,.75);box-shadow:0 3px 10px rgba(14,39,69,.12)}
+.dashboard-topbar-meta{gap:14px}
+.dashboard-app-shell{width:min(1600px,100%);padding-top:26px}
+.dashboard-sidebar{top:92px;gap:2px}
+.sidebar-icon{border-radius:11px;transition:color .16s ease,background .16s ease,transform .16s ease}
+.sidebar-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+.sidebar-link:hover .sidebar-icon{transform:scale(1.06)}
+.sidebar-link.active{background:linear-gradient(100deg,color-mix(in srgb,var(--blue) 10%,var(--paper)),var(--paper))}
+.dashboard-page{animation:page-enter .28s cubic-bezier(.2,.75,.25,1) both}
+.messages-kicker{display:inline-flex;align-items:center;gap:8px;margin-bottom:9px;padding:5px 10px;border:1px solid color-mix(in srgb,var(--line) 80%,var(--blue));border-radius:999px;color:var(--blue);background:color-mix(in srgb,var(--paper) 72%,var(--canvas));font-size:.66rem;letter-spacing:.13em}
+.messages-kicker:before{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 20%,transparent);content:""}
+.request-heading h1,.messages-heading h1,.profile-page-heading h1,.full-tutor-heading h1{font-size:clamp(1.9rem,3vw,2.55rem);letter-spacing:-.055em}
+.request-heading,.messages-heading{align-items:center;padding:4px 0 17px;border-bottom:1px solid color-mix(in srgb,var(--line) 82%,transparent)}
+.request-heading p,.messages-heading p{font-size:.96rem}
+.card-heading{position:relative;gap:16px}
+.card-icon{width:50px;height:50px;border-color:color-mix(in srgb,var(--blue) 16%,var(--line));border-radius:16px;color:var(--blue);background:linear-gradient(145deg,#e8f1fc,var(--paper));box-shadow:0 8px 18px rgba(23,68,116,.08)}
+.card-heading h2{font-size:1.4rem;letter-spacing:-.035em}
+.dashboard-page-card{padding:clamp(22px,3.2vw,34px)}
+.profile-summary-card{background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--blue) 6%,var(--paper)),var(--paper) 60%)}
+.profile-avatar{box-shadow:0 0 0 6px color-mix(in srgb,var(--blue) 6%,var(--paper)),0 13px 30px rgba(16,45,86,.12)}
+.profile-details-card h2,.profile-details-heading h2{letter-spacing:-.025em}
+.profile-detail-group+.profile-detail-group{border-color:var(--line)}
+.notification-settings{border-radius:17px;background:linear-gradient(120deg,color-mix(in srgb,var(--canvas) 75%,var(--paper)),var(--paper))}
+.rail-card{padding:22px;border-radius:19px}
+.rail-stat{border-color:var(--line);border-radius:15px;background:color-mix(in srgb,var(--canvas) 65%,var(--paper))}
+.rail-tip-mark{border-radius:12px}
+.tutor-workspace-header{border-radius:21px;background:radial-gradient(ellipse at 95% 10%,rgba(231,185,76,.28),transparent 26%),linear-gradient(120deg,#10294a,#1d4f82 66%,#286899)}
+.tutor-workspace-setup{border-radius:18px;background:linear-gradient(105deg,color-mix(in srgb,var(--blue) 7%,var(--paper)),var(--paper) 72%)}
+.tutor-workspace-panel{border-radius:20px;background:linear-gradient(155deg,var(--paper),color-mix(in srgb,var(--paper) 96%,var(--canvas)))}
+.tutor-workspace-panel .teaching-profile-card{border-radius:15px}
+.availability-editor{border-radius:17px;background:linear-gradient(145deg,color-mix(in srgb,var(--blue) 6%,var(--paper)),var(--paper))}
+.tutor-rate-highlight{border-radius:16px}
+.request-group{margin-top:28px}
+.request-group>h2{display:flex;align-items:center;gap:10px;font-size:1.12rem;letter-spacing:-.02em}
+.request-group>h2:after{height:1px;flex:1;background:var(--line);content:""}
+.request-card{position:relative;overflow:hidden}
+.request-card:before{position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(var(--gold),color-mix(in srgb,var(--blue) 70%,var(--gold)));content:""}
+.request-status,.effectiveness-pill,.profile-summary-id,.full-tutor-subjects span{letter-spacing:.015em}
+.tutor-calendar-toolbar{padding:16px 18px;border:1px solid var(--line);border-radius:17px 17px 0 0;background:linear-gradient(110deg,color-mix(in srgb,var(--blue) 5%,var(--paper)),var(--paper))}
+.tutor-calendar-scroll{padding:0 14px 14px;border:1px solid var(--line);border-top:0;border-radius:0 0 17px 17px;background:var(--paper)}
+.tutor-calendar-weekdays,.tutor-calendar-grid{min-width:700px}
+.tutor-calendar-day{min-height:132px;transition:background .15s ease}
+.tutor-calendar-day:not(.calendar-empty):hover{background:color-mix(in srgb,var(--blue) 4%,var(--paper))}
+.tutor-calendar-date{display:inline-grid;min-width:27px;min-height:27px;place-items:center;border-radius:9px}
+.tutor-calendar-event,.tutor-calendar-available{border-radius:9px}
+.full-tutor-hero{position:relative;overflow:hidden;border-radius:22px;background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--gold) 14%,transparent),transparent 34%),linear-gradient(115deg,var(--paper),color-mix(in srgb,var(--blue) 5%,var(--paper)))}
+.full-tutor-info-grid .card{position:relative;overflow:hidden}
+.full-tutor-info-grid .card:after{position:absolute;top:0;left:22px;width:40px;height:3px;border-radius:0 0 4px 4px;background:var(--gold);content:""}
+.full-tutor-material-subject{border-radius:19px;background:linear-gradient(145deg,var(--paper),color-mix(in srgb,var(--paper) 96%,var(--canvas)))}
+.full-tutor-material{border-radius:15px;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.full-tutor-material:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--blue) 28%,var(--line));box-shadow:0 10px 22px rgba(16,45,86,.07)}
+.public-tutor-details>.card:first-child{position:relative;overflow:hidden;background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--gold) 13%,transparent),transparent 32%),linear-gradient(140deg,var(--paper),color-mix(in srgb,var(--blue) 4%,var(--paper)))}
+.public-tutor-details>.card:first-child .quiz-dialog-actions{margin-top:17px}
+.session-evaluation-card{border-radius:19px;background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--gold) 18%,transparent),transparent 40%),linear-gradient(150deg,var(--paper),color-mix(in srgb,var(--blue) 5%,var(--paper)))}
+.session-quiz-builder{border-radius:18px;background:linear-gradient(145deg,color-mix(in srgb,var(--blue) 6%,var(--paper)),var(--paper))}
+.empty-state{padding:30px 20px;border-color:color-mix(in srgb,var(--blue) 24%,var(--line));background:radial-gradient(ellipse at center,color-mix(in srgb,var(--blue) 4%,var(--paper)),var(--paper) 70%)}
+.public-profile-overlay{background:rgba(7,20,38,.64);backdrop-filter:blur(11px);-webkit-backdrop-filter:blur(11px)}
+.public-profile-modal,.profile-photo-modal,.learner-profile-modal,.evaluation-dialog,.quiz-dialog{border-color:color-mix(in srgb,var(--paper) 70%,var(--line))}
+.theme-toggle{box-shadow:0 5px 14px rgba(16,45,86,.08)}
+:root[data-theme="dark"] .full-tutor-hero,:root[data-theme="night"] .full-tutor-hero,
+:root[data-theme="dark"] .public-tutor-details>.card:first-child,:root[data-theme="night"] .public-tutor-details>.card:first-child,
+:root[data-theme="dark"] .session-evaluation-card,:root[data-theme="night"] .session-evaluation-card,
+:root[data-theme="dark"] .session-quiz-builder,:root[data-theme="night"] .session-quiz-builder,
+:root[data-theme="dark"] .full-tutor-material-subject,:root[data-theme="night"] .full-tutor-material-subject{background:linear-gradient(145deg,var(--paper),color-mix(in srgb,var(--paper) 88%,var(--canvas)))}
+:root[data-theme="dark"] .request-card:before,:root[data-theme="night"] .request-card:before{background:linear-gradient(var(--gold),var(--blue))}
+@media(max-width:760px){.dashboard-app-shell{padding-top:16px}.dashboard-sidebar{gap:0}.dashboard-page-card{padding:21px}.request-heading,.messages-heading{align-items:flex-start;flex-direction:column}.tutor-calendar-toolbar{align-items:flex-start;flex-direction:column}}
+@media(max-width:560px){.request-group{margin-top:23px}.request-card{padding:18px 16px 18px 20px}.dashboard-page-card{padding:18px}.full-tutor-hero{gap:13px;padding:16px}.tutor-calendar-scroll{padding:0 8px 9px}.tutor-calendar-day{min-height:112px;padding:6px}}
+
+/* Session room: participant context, live meeting, and lesson work in one focused workspace. */
+#sessionRoomView>.request-heading{position:relative;isolation:isolate;overflow:hidden;align-items:center;margin:0 0 22px;padding:23px 26px;border:1px solid rgba(255,255,255,.18);border-radius:23px;color:#fff;background:radial-gradient(circle at 92% 4%,rgba(231,185,76,.24),transparent 25%),linear-gradient(115deg,#10294a,#1b4f82 65%,#276898);box-shadow:0 18px 36px rgba(16,45,86,.15)}
+#sessionRoomView>.request-heading:after{position:absolute;top:-90px;right:15%;z-index:-1;width:220px;height:220px;border:1px solid rgba(255,255,255,.13);border-radius:50%;box-shadow:0 0 0 25px rgba(255,255,255,.035),0 0 0 52px rgba(255,255,255,.025);content:""}
+#sessionRoomView>.request-heading .messages-kicker{border-color:rgba(255,255,255,.2);color:#f4d77f;background:rgba(255,255,255,.09)}
+#sessionRoomView>.request-heading .messages-kicker:before{background:var(--gold)}
+#sessionRoomView>.request-heading h1{margin:0 0 7px;color:#fff;font-size:clamp(1.85rem,3.5vw,2.6rem);letter-spacing:-.05em}
+#sessionRoomView>.request-heading p:last-child{margin:0;color:rgba(255,255,255,.78);font-size:.92rem}
+#sessionRoomView>.request-heading .ghost{position:relative;z-index:1;border-color:rgba(255,255,255,.24);color:white;background:rgba(255,255,255,.1);box-shadow:none;backdrop-filter:blur(8px)}
+#sessionRoomView>.request-heading .ghost:hover{border-color:rgba(255,255,255,.46);background:rgba(255,255,255,.18)}
+#sessionRoomView>.profile-overview{grid-template-columns:minmax(230px, .72fr) minmax(0,1.9fr);gap:20px;align-items:start}
+#sessionRoomView .session-room-participant-column{position:sticky;top:98px;gap:14px}
+#sessionRoomView .session-room-participant-column>.profile-summary-card{position:relative;overflow:hidden;padding:28px 21px;border-color:color-mix(in srgb,var(--line) 82%,var(--blue));border-radius:22px;background:radial-gradient(circle at 50% -10%,color-mix(in srgb,var(--blue) 13%,var(--paper)),transparent 48%),var(--paper)}
+#sessionRoomView .profile-summary-card:before{position:absolute;top:0;right:18px;left:18px;height:3px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,transparent,var(--gold),transparent);content:""}
+#sessionRoomView .profile-summary-card .profile-avatar{width:116px;height:116px;margin:3px 0 0}
+#sessionRoomView .profile-summary-card h2{margin-top:17px;font-size:1.2rem;letter-spacing:-.03em}
+#sessionRoomView #sessionParticipantRole{display:inline-flex;align-items:center;gap:7px;margin:0 0 15px;padding:5px 10px;border:1px solid var(--line);border-radius:99px;color:var(--muted);background:var(--canvas);font-size:.75rem;font-weight:750}
+#sessionRoomView #sessionParticipantRole:before{width:6px;height:6px;border-radius:50%;background:#53ae79;content:""}
+#sessionRoomView .session-room-profile-link{border-radius:12px;transition:background .16s ease,transform .16s ease}
+#sessionRoomView .session-room-profile-link:hover{transform:translateY(-1px)}
+#sessionRoomView .public-tutor-details{gap:17px}
+#sessionRoomView .public-tutor-details>.card{margin:0;border-radius:21px}
+#sessionRoomView .public-tutor-details>.card:first-child{position:relative;isolation:isolate;overflow:hidden;padding:24px 26px;border-color:#294f78;color:#fff;background:radial-gradient(circle at 100% 0,rgba(231,185,76,.24),transparent 28%),linear-gradient(125deg,#143557,#1d4f80 70%,#275f8e);box-shadow:0 16px 34px rgba(18,54,89,.15)}
+#sessionRoomView .public-tutor-details>.card:first-child:after{position:absolute;right:-78px;bottom:-132px;z-index:-1;width:260px;height:200px;border:1px solid rgba(255,255,255,.12);border-radius:50%;box-shadow:0 0 0 27px rgba(255,255,255,.025),0 0 0 55px rgba(255,255,255,.02);content:""}
+#sessionRoomView .public-tutor-details>.card:first-child .session-room-heading{margin-bottom:12px}
+#sessionRoomView .public-tutor-details>.card:first-child .session-room-heading h2{color:#fff;font-size:1.25rem;letter-spacing:-.025em}
+#sessionRoomView .session-room-studio-badge{border-color:rgba(255,255,255,.2);color:#f5dc91;background:rgba(255,255,255,.09)}
+#sessionRoomView .session-room-studio-badge:before{background:var(--gold)}
+#sessionRoomView .public-tutor-details>.card:first-child>p:not(.resource-status){max-width:690px;margin-bottom:18px;color:rgba(255,255,255,.78);font-size:.93rem}
+#sessionRoomView .public-tutor-details>.card:first-child .quiz-dialog-actions{gap:9px;margin:0}
+#sessionRoomView .public-tutor-details>.card:first-child .quiz-dialog-actions button{min-height:45px;padding:10px 16px}
+#sessionRoomView .public-tutor-details>.card:first-child .quiz-dialog-actions .ghost{border-color:rgba(255,255,255,.25);color:#fff;background:rgba(255,255,255,.1);box-shadow:none}
+#sessionRoomView .public-tutor-details>.card:first-child .quiz-dialog-actions .ghost:hover{background:rgba(255,255,255,.2)}
+#sessionRoomView .public-tutor-details>.card:nth-child(2){position:relative;overflow:hidden;padding:24px 26px}
+#sessionRoomView .public-tutor-details>.card:nth-child(2)>h2{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:1.2rem;letter-spacing:-.03em}
+#sessionRoomView .public-tutor-details>.card:nth-child(2)>h2:before{display:grid;width:34px;height:34px;place-items:center;border:1px solid color-mix(in srgb,var(--blue) 15%,var(--line));border-radius:11px;color:var(--blue);background:color-mix(in srgb,var(--blue) 7%,var(--paper));font-size:.9rem;content:"✦"}
+#sessionRoomView .public-tutor-details>.card:nth-child(2)>p.resource-status{margin:0 0 14px;line-height:1.55}
+#sessionRoomView .session-quiz-builder{margin-top:17px;padding:20px;border-radius:18px;background:linear-gradient(145deg,color-mix(in srgb,var(--blue) 5%,var(--paper)),var(--paper))}
+#sessionRoomView .session-quiz-builder>h3{margin:0 0 7px!important;font-size:1.04rem!important;letter-spacing:-.02em}
+#sessionRoomView .session-quiz-builder>p{font-size:.86rem;line-height:1.55}
+#sessionRoomView .session-quiz-run{border-radius:16px}
+#sessionRoomView .session-evaluation-card{padding:20px;border-radius:19px}
+:root[data-theme="dark"] #sessionRoomView .public-tutor-details>.card:first-child,:root[data-theme="night"] #sessionRoomView .public-tutor-details>.card:first-child{border-color:#36516f;color:#fff;background:radial-gradient(circle at 100% 0,rgba(231,185,76,.12),transparent 28%),linear-gradient(125deg,#122b47,#183b5d 70%,#204970)}
+:root[data-theme="dark"] #sessionRoomView .public-tutor-details>.card:first-child .session-room-heading h2,:root[data-theme="night"] #sessionRoomView .public-tutor-details>.card:first-child .session-room-heading h2{color:#fff}
+@media(max-width:900px){#sessionRoomView>.profile-overview{grid-template-columns:minmax(190px,.65fr) minmax(0,1.6fr);gap:14px}#sessionRoomView .session-room-participant-column{top:82px}}
+@media(max-width:700px){#sessionRoomView>.request-heading{align-items:flex-start;padding:20px;border-radius:19px}#sessionRoomView>.request-heading .request-refresh{width:100%}#sessionRoomView>.request-heading .request-refresh button{width:100%}#sessionRoomView>.profile-overview{grid-template-columns:minmax(0,1fr);gap:14px}#sessionRoomView .session-room-participant-column{position:static;grid-template-columns:minmax(0,1fr)}#sessionRoomView .session-room-participant-column>.profile-summary-card{padding:22px}#sessionRoomView .public-tutor-details>.card:first-child,#sessionRoomView .public-tutor-details>.card:nth-child(2){padding:20px}#sessionRoomView .public-tutor-details>.card:first-child .quiz-dialog-actions{align-items:stretch;flex-wrap:wrap}#sessionRoomView .public-tutor-details>.card:first-child .quiz-dialog-actions button{flex:1}}
+input[type="file"]{min-height:58px;padding:7px;border-color:color-mix(in srgb,var(--blue) 18%,var(--line));border-radius:15px;color:var(--muted);background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 4%,var(--paper)),var(--paper));font-size:.84rem;cursor:pointer}
+input[type="file"]::file-selector-button{min-height:40px;margin-right:12px;padding:8px 15px;border:1px solid color-mix(in srgb,var(--blue) 18%,var(--line));border-radius:11px;color:var(--blue);background:linear-gradient(145deg,var(--paper),color-mix(in srgb,var(--blue) 7%,var(--paper)));box-shadow:0 3px 8px rgba(16,45,86,.07);font:inherit;font-size:.82rem;font-weight:800;cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease}
+input[type="file"]::file-selector-button:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--blue) 40%,var(--line));background:color-mix(in srgb,var(--blue) 8%,var(--paper));box-shadow:0 6px 13px rgba(16,45,86,.1)}
+input[type="file"]:focus-visible{outline:3px solid rgba(227,179,65,.72);outline-offset:3px}
+:root[data-theme="dark"] input[type="file"],:root[data-theme="night"] input[type="file"]{background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 7%,var(--paper)),var(--paper))}
+:root[data-theme="dark"] input[type="file"]::file-selector-button,:root[data-theme="night"] input[type="file"]::file-selector-button{border-color:var(--line);color:var(--blue);background:linear-gradient(145deg,var(--paper),color-mix(in srgb,var(--blue) 10%,var(--paper)));box-shadow:none}
+/* Keep the setup cue compact and make profile maintenance controls feel intentional. */
+.tutor-workspace-setup .tutor-workspace-step{display:inline-flex;width:max-content;min-width:max-content;padding:0 13px;white-space:nowrap;line-height:1;letter-spacing:.075em}
+.teaching-profile-heading button.ghost,.teaching-profile-slot-actions button.ghost{min-height:36px;padding:7px 12px;border-radius:11px;font-size:.78rem;font-weight:750;box-shadow:none;transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease}
+.teaching-profile-heading button.ghost{border-color:color-mix(in srgb,#bd5963 24%,var(--line));color:#a9434f;background:color-mix(in srgb,#fff1f2 68%,var(--paper))}
+.teaching-profile-heading button.ghost:hover:not(:disabled),.teaching-profile-slot-actions button.ghost:last-child:hover:not(:disabled){transform:translateY(-1px);border-color:color-mix(in srgb,#bd5963 46%,var(--line));color:#963440;background:color-mix(in srgb,#ffe6e8 76%,var(--paper))}
+.teaching-profile-heading button.ghost:disabled{opacity:.5;cursor:not-allowed}
+.teaching-profile-slot-actions button.ghost:first-child{border-color:color-mix(in srgb,var(--blue) 18%,var(--line));color:var(--blue);background:color-mix(in srgb,var(--blue) 5%,var(--paper))}
+.teaching-profile-slot-actions button.ghost:last-child{border-color:color-mix(in srgb,#bd5963 24%,var(--line));color:#a9434f;background:color-mix(in srgb,#fff1f2 68%,var(--paper))}
+:root[data-theme="dark"] .teaching-profile-heading button.ghost,:root[data-theme="night"] .teaching-profile-heading button.ghost,:root[data-theme="dark"] .teaching-profile-slot-actions button.ghost:last-child,:root[data-theme="night"] .teaching-profile-slot-actions button.ghost:last-child{border-color:rgba(255,137,149,.25);color:#ff9ca5;background:rgba(145,40,52,.16)}
+:root[data-theme="dark"] .teaching-profile-heading button.ghost:hover:not(:disabled),:root[data-theme="night"] .teaching-profile-heading button.ghost:hover:not(:disabled),:root[data-theme="dark"] .teaching-profile-slot-actions button.ghost:last-child:hover:not(:disabled),:root[data-theme="night"] .teaching-profile-slot-actions button.ghost:last-child:hover:not(:disabled){border-color:rgba(255,137,149,.46);color:#ffc0c5;background:rgba(145,40,52,.28)}
+:root[data-theme="dark"] .teaching-profile-slot-actions button.ghost:first-child,:root[data-theme="night"] .teaching-profile-slot-actions button.ghost:first-child{border-color:var(--line);color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--paper))}
+.tutor-workspace-header .workspace-accent-dot{display:block;width:13px;min-width:13px;height:13px;padding:0;border:0;border-radius:50%;background:#f2bf3d;box-shadow:0 0 0 6px rgba(242,191,61,.16),0 0 20px rgba(242,191,61,.38)}
+.tutor-workspace-setup .workspace-accent-dot{display:block;width:11px;min-width:11px;height:11px;padding:0;border:0;border-radius:50%;background:#e9b83c;box-shadow:0 0 0 5px rgba(233,184,60,.14)}
+.register-dialog{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--blue) 24%,transparent) transparent;scrollbar-gutter:stable}
+.register-dialog::-webkit-scrollbar{width:7px}
+.register-dialog::-webkit-scrollbar-button{display:none;width:0;height:0}
+.register-dialog::-webkit-scrollbar-track{margin:14px 0;border-radius:99px;background:transparent}
+.register-dialog::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:99px;background:color-mix(in srgb,var(--blue) 28%,transparent);background-clip:padding-box}
+.register-dialog::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--blue) 45%,transparent);background-clip:padding-box}
+/* Richer low-glare palettes for the two dark appearances. */
+:root[data-theme="dark"]{--navy:#e2edfc;--navy-deep:#081629;--blue:#8ebcff;--gold:#f0c65a;--paper:#172941;--canvas:#0a1524;--ink:#e8f0fa;--muted:#b8c7da;--line:#3a526d;--shadow:0 20px 54px rgba(0,0,0,.34)}
+:root[data-theme="night"]{--navy:#e5ebf2;--navy-deep:#0b121c;--blue:#a8c4e2;--gold:#edca78;--paper:#19232f;--canvas:#0d141d;--ink:#e7edf4;--muted:#b8c2ce;--line:#3b4b5d;--shadow:0 22px 58px rgba(0,0,0,.42)}
+:root[data-theme="dark"] body{background:radial-gradient(ellipse at 88% 4%,rgba(58,115,185,.20),transparent 31%),radial-gradient(ellipse at 8% 92%,rgba(41,89,143,.12),transparent 34%),var(--canvas)}
+:root[data-theme="night"] body{background:radial-gradient(ellipse at 88% 2%,rgba(92,132,177,.18),transparent 31%),radial-gradient(ellipse at 8% 92%,rgba(61,94,128,.12),transparent 35%),var(--canvas)}
+:root[data-theme="dark"] .dashboard-topbar,:root[data-theme="night"] .dashboard-topbar{border-color:color-mix(in srgb,var(--blue) 16%,var(--line));background:color-mix(in srgb,var(--paper) 91%,transparent);box-shadow:0 9px 28px rgba(0,0,0,.2)}
+:root[data-theme="dark"] .dashboard-sidebar,:root[data-theme="night"] .dashboard-sidebar{background:linear-gradient(160deg,color-mix(in srgb,var(--paper) 98%,var(--blue)),color-mix(in srgb,var(--paper) 96%,var(--canvas)))}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .dashboard-page-card,:root[data-theme="dark"] .rail-card,:root[data-theme="dark"] .request-card,:root[data-theme="dark"] .profile-detail,:root[data-theme="dark"] .tutor-result,:root[data-theme="dark"] .session-quiz-run,:root[data-theme="dark"] .resource-card,:root[data-theme="dark"] .tutor-effectiveness-card,:root[data-theme="dark"] .session-evaluation-card,:root[data-theme="dark"] .setup-checklist,:root[data-theme="dark"] .empty-state{border-color:color-mix(in srgb,var(--blue) 17%,var(--line));background:linear-gradient(145deg,color-mix(in srgb,var(--paper) 97%,var(--blue)),var(--paper) 70%,color-mix(in srgb,var(--paper) 96%,var(--canvas)));box-shadow:0 12px 30px rgba(0,0,0,.16)}
+:root[data-theme="night"] .card,:root[data-theme="night"] .dashboard-page-card,:root[data-theme="night"] .rail-card,:root[data-theme="night"] .request-card,:root[data-theme="night"] .profile-detail,:root[data-theme="night"] .tutor-result,:root[data-theme="night"] .session-quiz-run,:root[data-theme="night"] .resource-card,:root[data-theme="night"] .tutor-effectiveness-card,:root[data-theme="night"] .session-evaluation-card,:root[data-theme="night"] .setup-checklist,:root[data-theme="night"] .empty-state{border-color:color-mix(in srgb,var(--blue) 17%,var(--line));background:linear-gradient(145deg,color-mix(in srgb,var(--paper) 97%,var(--blue)),var(--paper) 70%,color-mix(in srgb,var(--paper) 96%,var(--canvas)));box-shadow:0 14px 34px rgba(0,0,0,.24)}
+:root[data-theme="dark"] button:not(.ghost):not(.sidebar-link):not(.theme-toggle):not(.password-visibility-toggle):not(.session-chat-close):not(.session-chat-attach):not(.session-chat-image-remove),:root[data-theme="dark"] .auth-form .full{border-color:#527da9;background:linear-gradient(130deg,#326da9,#244f7d);color:#fff;box-shadow:0 7px 20px rgba(30,83,135,.28)}
+:root[data-theme="night"] button:not(.ghost):not(.sidebar-link):not(.theme-toggle):not(.password-visibility-toggle):not(.session-chat-close):not(.session-chat-attach):not(.session-chat-image-remove),:root[data-theme="night"] .auth-form .full{border-color:#4b6682;background:linear-gradient(130deg,#3d648d,#2b4969);color:#fff;box-shadow:0 7px 20px rgba(24,51,79,.3)}
+:root[data-theme="dark"] button:not(.ghost):not(.sidebar-link):not(.theme-toggle):hover,:root[data-theme="dark"] .auth-form .full:hover{background:#214b78}
+:root[data-theme="night"] button:not(.ghost):not(.sidebar-link):not(.theme-toggle):hover,:root[data-theme="night"] .auth-form .full:hover{background:#2b4866}
+:root[data-theme="dark"] .ghost,:root[data-theme="dark"] a,:root[data-theme="dark"] .session-room-profile-link,:root[data-theme="night"] .ghost,:root[data-theme="night"] a,:root[data-theme="night"] .session-room-profile-link{color:var(--blue)}
+:root[data-theme="dark"] .dashboard-content-grid .welcome-panel{border-color:rgba(153,196,255,.24);background:radial-gradient(circle at 88% 0,rgba(123,183,255,.28),transparent 35%),linear-gradient(120deg,#102743,#173c63 64%,#225887);box-shadow:0 22px 46px rgba(0,0,0,.24)}
+:root[data-theme="night"] .dashboard-content-grid .welcome-panel{border-color:rgba(168,196,226,.24);background:radial-gradient(circle at 88% 0,rgba(137,174,211,.2),transparent 35%),linear-gradient(120deg,#1b2b3c,#233b53 64%,#2b4b68);box-shadow:0 22px 46px rgba(0,0,0,.3)}
+:root[data-theme="dark"] input:focus,:root[data-theme="dark"] select:focus,:root[data-theme="dark"] textarea:focus,:root[data-theme="night"] input:focus,:root[data-theme="night"] select:focus,:root[data-theme="night"] textarea:focus{border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 18%,transparent)}
+:root[data-theme="dark"] .sidebar-link.active{background:linear-gradient(100deg,#203b5d,#1c3049);border-color:#426184}
+:root[data-theme="night"] .sidebar-link.active{background:linear-gradient(100deg,#28394b,#202d3b);border-color:#465c72}
+:root[data-theme="night"] .theme-toggle{border-color:#455466;color:#c2ccd7;background:linear-gradient(145deg,#273543,#1a2531);box-shadow:0 3px 10px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.05)}
+:root[data-theme="night"] .theme-toggle:hover{border-color:#627991;background:linear-gradient(145deg,#304256,#202d3b)}
+:root[data-theme="night"] .theme-toggle-thumb{border-color:rgba(255,255,255,.14);background:linear-gradient(145deg,#7ea3c9,#52799f);box-shadow:0 2px 8px rgba(68,111,155,.32)}
+:root[data-theme="night"] .theme-toggle-icon-night{color:#fff}
 </style>
 </head>
 <body>
@@ -1167,6 +1422,7 @@ body.modal-open{overflow:hidden}
 <div id="auth" class="auth-layout hide">
   <aside class="auth-brand">
     <div class="brand-mark"><img class="brand-seal" src="/lnu-logo.png" alt="Leyte Normal University seal"><span>LEYTE NORMAL UNIVERSITY</span></div>
+    <div class="auth-desk-art" aria-hidden="true"><div class="desk-paper desk-paper-back"></div><div class="desk-paper desk-paper-front"></div><div class="desk-pencil"></div></div>
     <div class="brand-copy">
       <p class="eyebrow">COLLABORATIVE REVIEW &amp; ASSISTANCE INTELLIGENCE</p>
       <div class="brand-rule"></div>
@@ -1213,9 +1469,11 @@ body.modal-open{overflow:hidden}
       <button id="registerClose" class="ghost public-profile-close" type="button" aria-label="Close account creation">×</button>
     </header>
     <form id="regForm" class="auth-form register-form" autocomplete="off" novalidate>
-      <label for="rName">Full name</label>
-      <input id="rName" autocomplete="off" placeholder="Your full name">
-      <div class="err" data-for="rName"></div>
+      <div class="register-name-fields">
+        <div><label for="rFirstName">First name</label><input id="rFirstName" maxlength="60" autocomplete="given-name" autocapitalize="words" placeholder="First name" required><div class="err" data-for="rFirstName"></div></div>
+        <div><label for="rLastName">Last name</label><input id="rLastName" maxlength="60" autocomplete="family-name" autocapitalize="words" placeholder="Last name" required><div class="err" data-for="rLastName"></div></div>
+        <div><label for="rSuffix">Suffix <span class="sub">(optional)</span></label><input id="rSuffix" maxlength="20" autocomplete="honorific-suffix" autocapitalize="words" placeholder="Jr., III"></div>
+      </div>
       <label for="rEmail">Email address</label>
       <input id="rEmail" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="you@example.com">
       <div class="err" data-for="rEmail"></div>
@@ -1281,25 +1539,25 @@ body.modal-open{overflow:hidden}
       <div class="sidebar-section-label">Workspace</div>
       <nav class="sidebar-nav" aria-label="Dashboard navigation">
         <button class="sidebar-link active" type="button" data-page-target="dashboardHome">
-          <span class="sidebar-icon" aria-hidden="true">⌂</span><span>Dashboard</span>
+          <span class="sidebar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3.5 10 8.5-7 8.5 7v10.5H14v-6h-4v6H3.5z"/></svg></span><span>Dashboard</span>
         </button>
         <button class="sidebar-link" id="profileBtn" type="button" data-page-target="profilePage">
-          <span class="sidebar-icon" aria-hidden="true">◎</span><span>My profile</span>
+          <span class="sidebar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-3.7 3-5.5 7-5.5s6.5 1.8 7 5.5"/><circle cx="12" cy="12" r="10"/></svg></span><span>My profile</span>
         </button>
         <button class="sidebar-link hide" id="learnerNavBtn" type="button" data-page-target="findTutorPage">
-          <span class="sidebar-icon" aria-hidden="true">⌕</span><span>Find a tutor</span>
+          <span class="sidebar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5M8 10.5h5m-2.5-2.5v5"/></svg></span><span>Find a tutor</span>
         </button>
         <button class="sidebar-link hide" id="tutorNavBtn" type="button" data-page-target="tutorWorkspacePage">
-          <span class="sidebar-icon" aria-hidden="true">▤</span><span>Tutor workspace</span>
+          <span class="sidebar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4.5h16v15H4zM8 4.5v15M11.5 8h5m-5 4h5m-5 4h5"/></svg></span><span>Tutor workspace</span>
         </button>
       </nav>
       <div class="sidebar-section-label sidebar-section-divider">Connect</div>
       <nav class="sidebar-nav" aria-label="Session navigation">
         <button class="sidebar-link" id="requestsBtn" type="button">
-          <span class="sidebar-icon" aria-hidden="true">◷</span><span>Session requests</span><span id="requestCountBadge" class="unread-badge sidebar-badge hide">0</span>
+          <span class="sidebar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><span>Session requests</span><span id="requestCountBadge" class="unread-badge sidebar-badge hide">0</span>
         </button>
         <button class="sidebar-link" id="acceptedSessionsBtn" type="button">
-          <span class="sidebar-icon" aria-hidden="true">✓</span><span>Accepted sessions</span><span id="acceptedSessionsCountBadge" class="unread-badge sidebar-badge hide">0</span>
+          <span class="sidebar-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.4 4.4L19.5 6.8"/></svg></span><span>Bookings</span><span id="acceptedSessionsCountBadge" class="unread-badge sidebar-badge hide">0</span>
         </button>
       </nav>
       <div class="sidebar-account">
@@ -1446,12 +1704,12 @@ body.modal-open{overflow:hidden}
     <section id="tutorWorkspacePage" class="dashboard-page hide">
       <section id="tutorBox" class="card dashboard-page-card hide">
         <div class="card-heading tutor-workspace-header">
-          <span class="card-icon" aria-hidden="true">02</span>
+          <span class="card-icon workspace-accent-dot" aria-hidden="true"></span>
           <div><h2>Tutor workspace</h2><p>Keep your teaching profile up to date.</p></div>
         </div>
         <div class="tutor-workspace-setup">
           <div class="tutor-workspace-panel-heading">
-            <span class="tutor-workspace-step">START HERE</span>
+            <span class="tutor-workspace-step workspace-accent-dot" aria-hidden="true"></span>
             <div><h3>Get your profile ready</h3><p>A few details help learners find and contact you.</p></div>
           </div>
           <ul id="tutorSetupChecklist" class="setup-checklist-list"></ul>
@@ -2468,7 +2726,7 @@ function openRegisterDialog() {
   registerReturnFocus = $('toReg');
   $('registerDialog').classList.remove('hide');
   document.body.classList.add('modal-open');
-  $('rName').focus();
+  $('rFirstName').focus();
 }
 
 function closeRegisterDialog(restoreFocus = true) {
@@ -2643,12 +2901,8 @@ function renderProfileDetails(data) {
     rate.textContent = data.is_free
       ? 'Free'
       : formatTutorRate(data.rate_per_hour);
-    const publicProfileLink = document.createElement('a');
-    publicProfileLink.href = `/tutors/${data.id}`;
-    publicProfileLink.textContent = 'View public tutor profile';
     addGroup('Tutor information', [
-      ['Session rate', rate],
-      ['Public profile', publicProfileLink]
+      ['Session rate', rate]
     ]);
   }
 }
@@ -5710,7 +5964,7 @@ async function refreshSessionRequests() {
       empty.className = 'empty-state';
       empty.textContent = group === 'pending'
         ? 'No pending requests.'
-        : group === 'accepted' ? 'No accepted sessions yet.' : 'No past requests.';
+        : group === 'accepted' ? 'No bookings yet.' : 'No past requests.';
       list.append(empty);
     });
     await refreshSessionRequestCount();
@@ -5827,7 +6081,7 @@ async function refreshSessionRequests() {
     empty.className = 'empty-state';
     empty.textContent = group === 'pending'
       ? 'No pending requests.'
-      : group === 'accepted' ? 'No accepted sessions yet.' : 'No past requests.';
+      : group === 'accepted' ? 'No bookings yet.' : 'No past requests.';
     list.append(empty);
   });
   await refreshSessionRequestCount();
@@ -5848,7 +6102,7 @@ async function showSessionRequests() {
 }
 
 async function showAcceptedSessions() {
-  $('sessionRequestsView').querySelector('h1').textContent = 'Accepted sessions';
+  $('sessionRequestsView').querySelector('h1').textContent = 'Bookings';
   $('sessionRequestsView').querySelector('.request-heading p:last-child').textContent =
     'Open your session room with your tutoring partner.';
   $('pendingSessionRequestList').parentElement.classList.add('hide');
@@ -5856,7 +6110,7 @@ async function showAcceptedSessions() {
   const showTutorCalendar = currentProfileData?.role !== 'learner';
   const showAcceptedList = currentProfileData?.role !== 'tutor';
   $('acceptedRequestsTitle').textContent = showAcceptedList
-    ? 'Your accepted sessions' : 'Accepted requests';
+    ? 'Your bookings' : 'Bookings';
   if (showAcceptedList) {
     $('acceptedSessionRequestList').parentElement.classList.remove('hide');
   } else {
@@ -5897,8 +6151,8 @@ async function loadTutorAcceptedCalendar() {
     item.direction === 'received' && item.status === 'accepted' && !item.scheduled_for
   ).length;
   $('tutorCalendarStatus').textContent = undated
-    ? `${undated} older accepted session${undated === 1 ? ' has' : 's have'} no selected date. New requests appear on this calendar.`
-    : 'Accepted sessions and recurring open availability are shown by date.';
+    ? `${undated} older booking${undated === 1 ? ' has' : 's have'} no selected date. New requests appear on this calendar.`
+    : 'Bookings and recurring open availability are shown by date.';
   renderTutorAcceptedCalendar();
 }
 
@@ -6332,11 +6586,15 @@ $('loginForm').onsubmit = async e => {
 
 $('regForm').onsubmit = async e => {
   e.preventDefault();
-  const v = { full_name: $('rName').value.trim(), email: $('rEmail').value.trim(), student_id: $('rSid').value.trim(),
+  const firstName = $('rFirstName').value.trim();
+  const lastName = $('rLastName').value.trim();
+  const suffix = $('rSuffix').value.trim();
+  const v = { full_name: [firstName, lastName, suffix].filter(Boolean).join(' '), email: $('rEmail').value.trim(), student_id: $('rSid').value.trim(),
     course: $('rCourse').value.trim(), year_level: $('rYear').value, password: $('rPass').value, role: $('rRole').value };
   const passwordRules = updatePasswordStrength();
   const errs = {
-    rName: !v.full_name && 'Full name is required',
+    rFirstName: !firstName && 'First name is required',
+    rLastName: !lastName && 'Last name is required',
     rEmail: !v.email ? 'Email is required' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email) && 'Enter a valid email',
     rSid: !v.student_id && 'Student ID is required',
     rCourse: !v.course && 'Course is required',
