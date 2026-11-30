@@ -68,7 +68,6 @@ button.ghost:hover{color:var(--navy);background:#f4f7fc;border-color:#aebed2}
 .session-room-profile-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;color:var(--blue);background:#fff;font-weight:750;text-decoration:none}
 .session-room-profile-link:hover{color:var(--navy);background:#f4f7fc;border-color:#aebed2}
 .hide{display:none!important}
-#messageTutorStatus:empty{display:none}
 h1,h2,h3,p{margin-top:0}
 h1{font-size:clamp(1.7rem,3vw,2.3rem);line-height:1.15;letter-spacing:-.035em}
 h2{font-size:1.2rem;line-height:1.3;letter-spacing:-.015em}
@@ -151,6 +150,45 @@ input[type="checkbox"]{width:18px;min-height:18px;accent-color:var(--blue)}
 .auth-form{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .auth-form label:first-of-type{margin-top:0}
 .auth-switch{margin:22px 0 0;text-align:center;color:var(--muted);font-size:.92rem}
+.password-strength{margin:10px 0 14px;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#fbfdff,#f2f6fc)}
+.password-strength-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:9px;color:var(--muted);font-size:.78rem;font-weight:750}
+.password-strength-heading strong{color:var(--muted);font-size:.8rem;text-transform:capitalize}
+.password-strength[data-strength="weak"] .password-strength-heading strong{color:#c43e4e}
+.password-strength[data-strength="moderate"] .password-strength-heading strong{color:#a56b10}
+.password-strength[data-strength="strong"] .password-strength-heading strong{color:#28774a}
+.password-strength-meter{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px}
+.password-strength-meter span{height:5px;border-radius:99px;background:#dfe6ef;transition:background .18s ease,transform .18s ease}
+.password-strength[data-strength="weak"] .password-strength-meter span.filled{background:#d34a58}
+.password-strength[data-strength="moderate"] .password-strength-meter span.filled{background:#d99b32}
+.password-strength[data-strength="strong"] .password-strength-meter span.filled{background:#3d9b64}
+.password-strength-guidance{margin:0 0 9px;color:var(--muted);font-size:.75rem;line-height:1.45}
+.password-rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;margin:0;padding:0;list-style:none}
+.password-rules li{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:.73rem;line-height:1.4;transition:color .16s ease}
+.password-rule-mark{display:grid;width:16px;height:16px;flex:none;place-items:center;border:1px solid #cbd5e2;border-radius:50%;color:transparent;font-size:.65rem;font-weight:900}
+.password-rules li.met{color:#28774a}
+.password-rules li.met .password-rule-mark{border-color:#72bf8d;color:white;background:#3d9b64}
+.register-dialog-overlay{z-index:90;padding:20px}
+.register-dialog{width:min(680px,100%);max-height:calc(100vh - 40px);padding:clamp(20px,3vw,32px);border-color:rgba(255,255,255,.78);box-shadow:0 30px 100px rgba(3,14,30,.34)}
+.register-dialog-header{margin-bottom:16px}
+.register-dialog-header h1{margin:0 0 5px;color:var(--navy)}
+.register-dialog-header p:last-child{margin:0;color:var(--muted)}
+.register-form{max-width:560px;margin:0 auto}
+.register-form label{margin-top:11px}
+.password-field-wrap{display:flex;min-height:46px;align-items:center;overflow:hidden;border:1px solid #cbd6e4;border-radius:10px;background:white;transition:border-color .15s ease,box-shadow .15s ease}
+.password-field-wrap:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px rgba(29,79,145,.1)}
+.password-field-wrap input{min-width:0;flex:1;border:0;background:transparent;box-shadow:none}
+.password-field-wrap input:focus{outline:0;box-shadow:none}
+.password-visibility-toggle{min-width:58px;min-height:36px;margin-right:5px;padding:5px 9px;border:0;border-radius:8px;color:var(--blue);background:transparent;font-size:.76rem;font-weight:800}
+.password-visibility-toggle:hover{color:var(--navy);background:#eef4fc;box-shadow:none;transform:none}
+.register-submit{margin-top:12px}
+:root[data-theme="dark"] .password-field-wrap,:root[data-theme="night"] .password-field-wrap{border-color:var(--line);background:var(--paper)}
+:root[data-theme="dark"] .password-field-wrap input,:root[data-theme="night"] .password-field-wrap input{background:transparent}
+:root[data-theme="dark"] .password-visibility-toggle:hover,:root[data-theme="night"] .password-visibility-toggle:hover{color:var(--navy);background:#29384e}
+:root[data-theme="night"] .password-visibility-toggle:hover{background:#292b35}
+:root[data-theme="dark"] .password-strength,:root[data-theme="night"] .password-strength{background:linear-gradient(145deg,#1b2a3e,#172236)}
+:root[data-theme="night"] .password-strength{background:linear-gradient(145deg,#1a1c25,#151720)}
+:root[data-theme="dark"] .password-rules li.met,:root[data-theme="night"] .password-rules li.met{color:#a8dfb9}
+@media(max-width:420px){.password-rules{grid-template-columns:1fr}}
 #notice{margin-top:14px;color:var(--blue);text-align:center}
 .nav{
   position:sticky;top:0;z-index:5;
@@ -329,6 +367,9 @@ input[type="checkbox"]{width:18px;min-height:18px;accent-color:var(--blue)}
 .tutor-calendar-available{margin:4px 0;padding:6px 7px;border-radius:7px;color:#315b8c;background:#edf4fc;font-size:.7rem;line-height:1.35}
 .request-card{padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(150deg,#fff,#f9fbff);box-shadow:0 8px 20px rgba(16,45,86,.045)}
 .request-card-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.request-card-status-group{display:flex;align-items:flex-end;flex-direction:column;gap:7px;flex:none}
+.request-new-message{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid #cde8d7;border-radius:99px;color:#216b42;background:#eff9f2;font-size:.72rem;font-weight:800;white-space:nowrap}
+.request-new-message span{color:#2f9b62;font-size:.62rem}
 .request-card h2{margin:0 0 5px;color:var(--navy)}
 .request-card p{margin:6px 0;color:#52647a}
 .request-status{padding:5px 10px;border-radius:99px;color:#74500a;background:#fff2cf;font-size:.78rem;font-weight:800;text-transform:capitalize}
@@ -406,6 +447,103 @@ input[type="checkbox"]{width:18px;min-height:18px;accent-color:var(--blue)}
 #tutorBox:before,#learnerBox:before{position:absolute;top:0;left:28px;width:58px;height:3px;border-radius:0 0 4px 4px;background:var(--gold);content:""}
 #tutorBox h3,#learnerBox h3{margin:24px 0 10px;color:var(--navy);font-size:.97rem}
 #tutorBox .card-heading,#learnerBox .card-heading{padding-bottom:18px;border-bottom:1px solid #e9eef5}
+.tutor-workspace-header{position:relative;isolation:isolate;overflow:hidden;min-height:114px;align-items:center;margin:0 0 22px;padding:22px 24px;border:0;border-radius:18px;background:radial-gradient(circle at 92% 15%,rgba(255,255,255,.15) 0 2px,transparent 3px),linear-gradient(115deg,#12345e 0%,#1d4f91 64%,#2b639f 100%);box-shadow:0 13px 28px rgba(16,45,86,.17)}
+.tutor-workspace-header:after{position:absolute;z-index:-1;right:-36px;bottom:-116px;width:275px;height:200px;border:1px solid rgba(255,255,255,.18);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.045),0 0 0 48px rgba(255,255,255,.035);content:""}
+.tutor-workspace-header .card-icon{width:52px;height:52px;border-color:rgba(255,255,255,.25);color:#fff;background:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.tutor-workspace-header h2{color:#fff!important;font-size:1.48rem}
+.tutor-workspace-header p{color:rgba(255,255,255,.78)!important}
+.session-room-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.session-room-heading h2{margin:0;color:var(--navy)}
+.session-room-studio-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #dce7f4;border-radius:99px;color:var(--blue);background:#f1f6ff;font-size:.62rem;font-weight:850;letter-spacing:.1em}
+.session-room-studio-badge:before{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(227,179,65,.15);content:""}
+.session-chat-popup{position:fixed;z-index:65;left:12px;top:12px;right:auto;bottom:auto;width:min(390px,calc(100vw - 36px));filter:drop-shadow(0 20px 48px rgba(10,25,45,.24));animation:session-chat-enter .18s ease-out both}
+@keyframes session-chat-enter{from{opacity:0}to{opacity:1}}
+.session-chat-window{display:flex;height:min(550px,calc(100dvh - 42px));min-height:330px;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.75);border-radius:20px;background:var(--paper)}
+.session-chat-header{display:flex;min-height:74px;align-items:center;gap:11px;padding:13px 14px;border-bottom:1px solid var(--line);background:linear-gradient(125deg,#fff,#f4f8ff);cursor:grab;touch-action:none;user-select:none}
+.session-chat-header.dragging{cursor:grabbing}
+.session-chat-header .chat-avatar{width:42px;height:42px}
+.session-chat-heading{min-width:0;flex:1}
+.session-chat-heading h2{margin:0;overflow:hidden;color:var(--navy);font-size:.95rem;text-overflow:ellipsis;white-space:nowrap}
+.session-chat-heading p{margin:2px 0 0;color:var(--muted);font-size:.72rem}
+.session-chat-close{display:grid;width:36px;min-height:36px;flex:none;place-items:center;padding:0;border:1px solid var(--line);border-radius:11px;color:var(--muted);background:var(--paper);font-size:1.15rem;cursor:pointer;touch-action:auto}
+.session-chat-close:hover{color:var(--navy);background:var(--canvas);box-shadow:none;transform:none}
+.session-chat-status{min-height:0;margin:0;padding:0 14px;color:var(--error);font-size:.75rem}
+.session-chat-status:not(:empty){padding-top:8px}
+.session-chat-thread{display:flex;min-height:0;flex:1;flex-direction:column;gap:10px;overflow-y:auto;padding:16px 13px;background:radial-gradient(ellipse at top,#f4f8fe,transparent 70%),var(--paper)}
+.session-chat-thread .message-bubble{max-width:84%;padding:9px 12px;border-radius:5px 15px 15px 15px;background:#f0f3f8;box-shadow:none}
+.session-chat-thread .message-bubble.own{border-color:#244f83;border-radius:15px 5px 15px 15px;color:#fff;background:linear-gradient(140deg,#285f9e,var(--blue))}
+.session-chat-thread .message-meta{font-size:.65rem}
+.session-chat-thread .message-content{font-size:.85rem}
+.session-chat-thread .messenger-empty{margin:auto;color:var(--muted);font-size:.84rem}
+.session-chat-compose{display:flex;flex-direction:column;gap:9px;padding:10px;border-top:1px solid var(--line);background:var(--paper)}
+.session-chat-compose-row{display:flex;align-items:flex-end;gap:8px;width:100%}
+.session-chat-compose textarea{min-height:42px;max-height:110px;flex:1;padding:10px 12px;border-radius:14px;background:var(--canvas);resize:none;overflow-y:auto}
+.session-chat-compose button{min-height:42px;padding:8px 14px;border-radius:13px}
+.session-chat-attach{display:grid;width:42px;min-width:42px;place-items:center;padding:8px;border:1px solid var(--line);border-radius:13px;color:var(--blue);background:var(--canvas)}
+.session-chat-attach:hover{color:var(--navy);background:#eaf1fa}
+.session-chat-attach svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+.session-chat-image-preview{display:flex;align-items:center;gap:10px;min-width:0;padding:7px;border:1px solid var(--line);border-radius:13px;background:var(--canvas)}
+.session-chat-image-preview img{width:52px;height:52px;flex:none;border-radius:9px;object-fit:cover;background:#e5ebf2}
+.session-chat-image-preview>div{display:flex;min-width:0;flex:1;flex-direction:column;gap:2px}
+.session-chat-image-preview strong{overflow:hidden;color:var(--ink);font-size:.78rem;text-overflow:ellipsis;white-space:nowrap}
+.session-chat-image-preview span{color:var(--muted);font-size:.7rem}
+.session-chat-image-remove{display:grid;width:32px;min-width:32px;min-height:32px;place-items:center;padding:0;border:1px solid var(--line);border-radius:9px;color:var(--muted);background:var(--paper);font-size:1rem}
+.session-chat-thread .message-image{display:block;width:min(100%,340px);max-height:360px;margin:2px 0 7px;border-radius:12px;object-fit:cover;background:#101b2a}
+.session-chat-thread .message-image:last-child{margin-bottom:0}
+:root[data-theme="dark"] .request-new-message,:root[data-theme="night"] .request-new-message{border-color:#365b45;color:#bde8ca;background:#1b3428}
+:root[data-theme="dark"] .session-chat-header,:root[data-theme="night"] .session-chat-header{background:linear-gradient(125deg,var(--paper),var(--canvas))}
+:root[data-theme="dark"] .session-chat-thread,:root[data-theme="night"] .session-chat-thread{background:radial-gradient(ellipse at top,#1c2c43,transparent 70%),var(--paper)}
+:root[data-theme="dark"] .session-chat-image-preview,:root[data-theme="night"] .session-chat-image-preview{background:var(--canvas);border-color:var(--line)}
+:root[data-theme="dark"] .session-chat-attach,:root[data-theme="night"] .session-chat-attach{background:var(--canvas);border-color:var(--line)}
+@media(max-width:560px){.session-chat-popup{right:auto;bottom:auto;width:calc(100vw - 20px)}.session-chat-window{height:min(76dvh,620px);min-height:300px;border-radius:17px}}
+.tutor-workspace-setup{display:grid;grid-template-columns:minmax(200px,.78fr) minmax(0,1.5fr);align-items:center;gap:18px;margin-bottom:20px;padding:17px 19px;border:1px solid #e3eaf4;border-radius:16px;background:linear-gradient(110deg,#f7faff,#fff)}
+.tutor-workspace-panel-heading{display:flex;align-items:flex-start;gap:12px;margin-bottom:17px}
+.tutor-workspace-panel-heading h3{margin:0 0 3px!important;color:var(--navy);font-size:1rem!important}
+.tutor-workspace-panel-heading p{margin:0;color:var(--muted);font-size:.83rem;line-height:1.45}
+.tutor-workspace-step{display:grid;min-width:38px;height:38px;place-items:center;border:1px solid #dce7f4;border-radius:12px;color:var(--blue);background:linear-gradient(145deg,#edf4ff,#fff);font-size:.7rem;font-weight:900;letter-spacing:.04em}
+.tutor-workspace-setup .tutor-workspace-panel-heading{align-items:center;margin:0}
+.tutor-workspace-setup .tutor-workspace-step{min-width:66px;height:28px;border-radius:99px;color:#86620f;background:#fff7df;border-color:#f1dfad;font-size:.62rem}
+.tutor-workspace-setup .setup-checklist-list{gap:7px}
+.tutor-workspace-setup .setup-checklist-list li{padding:7px 10px;border-color:#dfe7f2;border-radius:10px;color:#53677f;background:#fff;font-size:.78rem;font-weight:650}
+.tutor-workspace-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(245px,.8fr);align-items:start;gap:16px}
+.tutor-workspace-panel{min-width:0;padding:20px;border:1px solid #e1e8f2;border-radius:17px;background:linear-gradient(155deg,#fff 0%,#fff 70%,#f8faff 100%);box-shadow:0 8px 22px rgba(16,45,86,.045)}
+.tutor-workspace-panel .teaching-profile-list{gap:10px}
+.tutor-workspace-panel .teaching-profile-card{padding:15px;border-color:#e3eaf3;border-radius:14px;background:linear-gradient(120deg,#fbfdff,#f7faff);transition:border-color .16s ease,transform .16s ease,box-shadow .16s ease}
+.tutor-workspace-panel .teaching-profile-card:hover{transform:translateY(-1px);border-color:#c8d8ec;box-shadow:0 8px 18px rgba(16,45,86,.07)}
+.tutor-workspace-panel .teaching-profile-heading strong{font-size:.96rem}
+.tutor-workspace-panel .teaching-profile-slot{padding:9px 11px;border:1px solid #e4ebf4;border-radius:10px;background:#fff;font-size:.84rem}
+.availability-editor{margin-top:17px;padding:16px;border:1px solid #dce7f4;border-radius:14px;background:linear-gradient(145deg,#f2f7ff,#fbfdff)}
+.availability-editor-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.availability-editor-heading span,.tutor-rate-highlight>span{color:#71839a;font-size:.66rem;font-weight:850;letter-spacing:.1em}
+.availability-editor-heading p{margin:0;color:var(--muted);font-size:.78rem}
+.tutor-workspace-panel .availability-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tutor-workspace-panel .availability-form label{min-width:0;color:#40536c;font-size:.81rem}
+.tutor-workspace-panel .availability-form input,.tutor-workspace-panel .availability-form select{min-height:43px;margin-top:5px;font-size:.88rem}
+.availability-form-actions{display:flex;align-items:center;gap:8px;grid-column:1/-1}
+.availability-form-actions button{min-height:42px}
+.availability-editor .err{margin-top:8px}
+.tutor-rate-panel{position:relative;overflow:hidden}
+.tutor-rate-panel:after{position:absolute;right:-49px;bottom:-50px;width:145px;height:145px;border:1px solid rgba(29,79,145,.12);border-radius:50%;box-shadow:0 0 0 17px rgba(29,79,145,.035),0 0 0 36px rgba(29,79,145,.025);content:"";pointer-events:none}
+.tutor-rate-highlight{position:relative;z-index:1;margin:0 0 14px;padding:14px;border:1px solid #e2eaf5;border-radius:13px;background:linear-gradient(135deg,#f4f8ff,#fff)}
+.tutor-rate-highlight .sub{min-height:1.4em;margin:3px 0 0;color:var(--navy);font-size:1.02rem;font-weight:800}
+.tutor-workspace-panel .rate-form{position:relative;z-index:1;max-width:none}
+.tutor-workspace-panel .rate-form label{margin:0 0 11px;color:#40536c;font-size:.82rem}
+.tutor-workspace-panel .rate-form select{min-height:44px;margin-top:5px}
+.tutor-workspace-panel .rate-form button{width:100%;margin-top:2px}
+.tutor-rate-note{position:relative;z-index:1;display:flex;gap:9px;margin-top:15px;padding-top:13px;border-top:1px solid #e7edf5}
+.tutor-rate-note>span{color:#bc8c22;font-size:1rem}
+.tutor-rate-note p{margin:0;color:var(--muted);font-size:.78rem;line-height:1.45}
+:root[data-theme="dark"] .tutor-workspace-setup,:root[data-theme="night"] .tutor-workspace-setup,
+:root[data-theme="dark"] .tutor-workspace-panel,:root[data-theme="night"] .tutor-workspace-panel,
+:root[data-theme="dark"] .availability-editor,:root[data-theme="night"] .availability-editor,
+:root[data-theme="dark"] .tutor-rate-highlight,:root[data-theme="night"] .tutor-rate-highlight{background:var(--paper);border-color:var(--line)}
+:root[data-theme="dark"] .session-room-studio-badge,:root[data-theme="night"] .session-room-studio-badge{color:var(--blue);background:var(--paper);border-color:var(--line)}
+:root[data-theme="dark"] .tutor-workspace-setup .setup-checklist-list li,:root[data-theme="night"] .tutor-workspace-setup .setup-checklist-list li,
+:root[data-theme="dark"] .tutor-workspace-panel .teaching-profile-card,:root[data-theme="night"] .tutor-workspace-panel .teaching-profile-card,
+:root[data-theme="dark"] .tutor-workspace-panel .teaching-profile-slot,:root[data-theme="night"] .tutor-workspace-panel .teaching-profile-slot{color:var(--ink);background:#101b2b;border-color:var(--line)}
+:root[data-theme="night"] .tutor-workspace-setup .setup-checklist-list li,:root[data-theme="night"] .tutor-workspace-panel .teaching-profile-card,:root[data-theme="night"] .tutor-workspace-panel .teaching-profile-slot{background:#0d1017}
+@media(max-width:820px){.tutor-workspace-grid{grid-template-columns:minmax(0,1fr)}.tutor-rate-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,.8fr);column-gap:18px}.tutor-rate-panel .tutor-workspace-panel-heading{grid-column:1/-1}.tutor-rate-highlight{align-self:start}.tutor-rate-note{align-self:end}}
+@media(max-width:560px){.tutor-workspace-header{align-items:flex-start;padding:17px}.tutor-workspace-header .card-icon{width:43px;height:43px}.tutor-workspace-header h2{font-size:1.22rem}.tutor-workspace-setup{grid-template-columns:1fr;gap:12px;padding:15px}.tutor-workspace-panel{padding:15px}.tutor-workspace-panel .availability-form{grid-template-columns:1fr}.availability-form-actions{grid-column:1}.availability-editor-heading{align-items:flex-start;flex-direction:column;gap:2px}.tutor-rate-panel{display:block}.tutor-rate-note{margin-top:12px}}
 #profile>p{margin:12px 0 0;padding:16px 18px;border:1px solid #e5ebf3;border-radius:14px;color:#3d5068;background:#f8faff;line-height:1.9}
 #profile>p a{display:inline-flex;margin-top:4px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
@@ -478,6 +616,13 @@ input[type="checkbox"]{width:18px;min-height:18px;accent-color:var(--blue)}
 .video-call-dialog{width:min(980px,100%);padding:clamp(18px,3vw,30px);border:1px solid #e4e9f1;border-radius:20px;background:#fff;box-shadow:0 24px 70px rgba(8,27,51,.24)}
 .video-call-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
 .video-call-grid video{width:100%;min-height:180px;max-height:55vh;border-radius:14px;background:#101b2a;object-fit:cover}
+#videoCallDialog:not(.session-call-dock){z-index:70;display:grid;place-items:stretch;overflow:hidden;padding:0;background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none}
+#videoCallDialog:not(.session-call-dock) .video-call-dialog{display:flex;width:100%;max-width:none;height:100%;min-height:0;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));border:0;border-radius:0;background:var(--paper);box-shadow:none}
+#videoCallDialog:not(.session-call-dock) .quiz-dialog-header{flex:none;align-items:center}
+#videoCallDialog:not(.session-call-dock) #videoCallStatus,#videoCallDialog:not(.session-call-dock) .quiz-focus-notice{flex:none}
+#videoCallDialog:not(.session-call-dock) .video-call-grid{min-height:0;flex:1;grid-template-rows:minmax(0,1fr);margin:16px 0}
+#videoCallDialog:not(.session-call-dock) .video-call-grid video{height:100%;min-height:0;max-height:none;border-radius:16px}
+#videoCallDialog:not(.session-call-dock) .quiz-dialog-actions{flex:none;justify-content:center;margin-top:0;padding-top:14px;border-top:1px solid var(--line)}
 .session-quiz-overlay{z-index:40;padding-right:min(360px,25vw)}
 #videoCallDialog.session-call-dock{z-index:55;inset:auto 16px 16px auto;display:block;overflow:visible;padding:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
 #videoCallDialog.session-call-dock .video-call-dialog{width:330px;padding:11px;border-radius:16px;pointer-events:auto}
@@ -518,6 +663,15 @@ input[type="checkbox"]{width:18px;min-height:18px;accent-color:var(--blue)}
 .rate-form{max-width:360px}
 .rate-form label{margin-top:10px}
 .rate-form button{margin-top:12px}
+.rate-input-wrap{display:flex;min-height:46px;align-items:center;margin-top:6px;padding-left:13px;border:1px solid #cbd6e4;border-radius:10px;background:white;transition:border-color .15s ease,box-shadow .15s ease,background .15s ease}
+.rate-input-wrap:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px rgba(29,79,145,.1)}
+.rate-currency-symbol{color:var(--blue);font-size:1.05rem;font-weight:850}
+.rate-input-wrap input#rateAmount{min-width:0;flex:1;border:0;background:transparent;box-shadow:none}
+.rate-input-wrap input#rateAmount:focus{outline:0;box-shadow:none}
+.suggestion-field{position:relative}
+.inline-suggestions{position:absolute;z-index:45;top:calc(100% + 5px);right:0;left:0;max-height:250px;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:13px;background:var(--paper);box-shadow:0 14px 34px rgba(15,35,62,.18)}
+.inline-suggestions button{display:block;width:100%;min-height:40px;margin:0;padding:9px 11px;border:0;border-radius:8px;color:var(--ink);background:transparent;text-align:left;font-size:.86rem;font-weight:600;white-space:normal}
+.inline-suggestions button:hover,.inline-suggestions button:focus-visible{color:var(--navy);background:var(--canvas);box-shadow:none;transform:none}
 .toast{margin-top:10px;color:var(--muted);font-size:.9rem}
 .empty-state{padding:24px 16px;border:1px dashed #c8d4e3;border-radius:13px;color:var(--muted);text-align:center;background:#f9fbfe}
 .empty-state strong{display:block;margin-bottom:4px;color:var(--ink)}
@@ -667,6 +821,10 @@ body.modal-open{overflow:hidden}
   .auth-layout{display:block;min-height:100vh;padding:0;background:var(--canvas)}
   .auth-brand{display:none}
   .auth-main{min-height:100vh;padding:30px 18px}
+  .register-dialog-overlay{padding:10px}
+  .register-dialog{max-height:calc(100dvh - 20px);padding:18px;border-radius:19px}
+  .register-dialog-header{gap:8px}
+  .register-dialog-header h1{font-size:1.55rem}
   .auth-mobile-brand{display:flex;align-items:center;gap:10px;margin-bottom:36px;color:var(--navy);font-weight:850}
   .auth-mobile-brand .brand-seal{width:42px;height:42px}
   .auth-form{padding:0}
@@ -706,6 +864,15 @@ body.modal-open{overflow:hidden}
   .session-quiz-overlay{padding-right:12px;padding-bottom:166px}
   #videoCallDialog.session-call-dock{inset:auto 10px 10px auto}
   #videoCallDialog.session-call-dock .video-call-dialog{width:min(260px,calc(100vw - 20px))}
+  #videoCallDialog:not(.session-call-dock) .video-call-dialog{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  #videoCallDialog:not(.session-call-dock) .quiz-dialog-header{gap:8px}
+  #videoCallDialog:not(.session-call-dock) .quiz-dialog-header>div{min-width:0;flex:1}
+  #videoCallDialog:not(.session-call-dock) #videoCallMinimize{padding:8px;font-size:.78rem}
+  #videoCallDialog:not(.session-call-dock) #videoCallClose{padding:8px}
+  #videoCallDialog:not(.session-call-dock) .video-call-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+  #videoCallDialog:not(.session-call-dock) .video-call-grid video{border-radius:12px}
+  #videoCallDialog:not(.session-call-dock) .quiz-dialog-actions{gap:7px;padding-top:10px}
+  #videoCallDialog:not(.session-call-dock) .quiz-dialog-actions button{flex:1;min-width:0;padding:8px;font-size:.78rem}
   .full-tutor-heading{align-items:flex-start;flex-direction:column}
   .full-tutor-heading button{width:100%}
   .full-tutor-hero{grid-template-columns:auto minmax(0,1fr);padding:18px}
@@ -848,6 +1015,7 @@ body.modal-open{overflow:hidden}
 :root[data-theme="dark"] .session-quiz-focus-alert,:root[data-theme="night"] .session-quiz-focus-alert,
 :root[data-theme="dark"] .quiz-focus-notice,:root[data-theme="night"] .quiz-focus-notice{color:#f0d69c;background:#352b1d;border-color:#66532f}
 :root[data-theme="dark"] .session-quiz-shared-result,:root[data-theme="night"] .session-quiz-shared-result{color:#bde8ca;background:#1b3428;border-color:#365c44}
+:root[data-theme="dark"] .rate-input-wrap,:root[data-theme="night"] .rate-input-wrap{background:var(--paper);border-color:var(--line)}
 :root[data-theme="dark"] #profile>p,:root[data-theme="night"] #profile>p,
 :root[data-theme="dark"] .tutor-result .tutor-result-detail,:root[data-theme="night"] .tutor-result .tutor-result-detail,
 :root[data-theme="dark"] .full-tutor-info-grid ul,:root[data-theme="night"] .full-tutor-info-grid ul,
@@ -901,12 +1069,12 @@ body.modal-open{overflow:hidden}
         <h2 id="authHeading">Welcome back</h2>
         <p id="authSubheading">Sign in to continue to your learning community.</p>
       </div>
-      <form id="loginForm" class="auth-form" novalidate>
+      <form id="loginForm" class="auth-form" autocomplete="off" novalidate>
         <label for="lEmail">Email address</label>
-        <input id="lEmail" type="email" autocomplete="email" placeholder="you@example.com">
+        <input id="lEmail" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="you@example.com">
         <div class="err" data-for="lEmail"></div>
         <label for="lPass">Password</label>
-        <input id="lPass" type="password" autocomplete="current-password" placeholder="Enter your password">
+        <input id="lPass" type="password" autocomplete="off" placeholder="Enter your password">
         <div class="err" data-for="lPass"></div>
         <label><input id="lShow" type="checkbox"> Show password</label>
         <div class="err" id="lErr" role="alert"></div>
@@ -914,38 +1082,70 @@ body.modal-open{overflow:hidden}
         <p class="auth-switch">New to C.R.A.I.? <button type="button" class="link" id="toReg">Create an account</button></p>
       </form>
 
-      <form id="regForm" class="auth-form hide" novalidate>
-        <label for="rName">Full name</label>
-        <input id="rName" autocomplete="name" placeholder="Your full name">
-        <div class="err" data-for="rName"></div>
-        <label for="rEmail">Email address</label>
-        <input id="rEmail" type="email" autocomplete="email" placeholder="you@example.com">
-        <div class="err" data-for="rEmail"></div>
-        <label for="rSid">Student ID</label>
-        <input id="rSid" autocomplete="off" placeholder="Your student ID">
-        <div class="err" data-for="rSid"></div>
-        <div class="row">
-          <div><label for="rCourse">Course</label><input id="rCourse" placeholder="e.g. BSCS"><div class="err" data-for="rCourse"></div></div>
-          <div><label for="rYear">Year level</label>
-            <select id="rYear"><option value="">Select</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
-            <div class="err" data-for="rYear"></div></div>
-        </div>
-        <label for="rPass">Password <span class="muted">(min 8 characters)</span></label>
-        <input id="rPass" type="password" autocomplete="new-password" placeholder="Create a password">
-        <div class="err" data-for="rPass"></div>
-        <label for="rPass2">Confirm password</label>
-        <input id="rPass2" type="password" autocomplete="new-password" placeholder="Enter your password again">
-        <div class="err" data-for="rPass2"></div>
-        <label for="rRole">I want to join as</label>
-        <select id="rRole"><option value="">Select a role</option><option value="tutor">Tutor</option><option value="learner">Learner</option></select>
-        <div class="err" data-for="rRole"></div>
-        <div class="err" id="rErr" role="alert"></div>
-        <button class="full">Create account</button>
-        <p class="auth-switch">Already a member? <button type="button" class="link" id="toLogin">Log in</button></p>
-      </form>
       <div id="notice" class="toast" role="status"></div>
     </div>
   </main>
+</div>
+
+<div id="registerDialog" class="public-profile-overlay register-dialog-overlay hide" role="presentation">
+  <section class="public-profile-modal register-dialog" role="dialog" aria-modal="true" aria-labelledby="registerDialogTitle" aria-describedby="registerDialogDescription">
+    <header class="public-profile-modal-header register-dialog-header">
+      <div>
+        <p class="messages-kicker">C.R.A.I. · Join the community</p>
+        <h1 id="registerDialogTitle">Create your account</h1>
+        <p id="registerDialogDescription">Set up your profile to learn or tutor with your peers.</p>
+      </div>
+      <button id="registerClose" class="ghost public-profile-close" type="button" aria-label="Close account creation">×</button>
+    </header>
+    <form id="regForm" class="auth-form register-form" autocomplete="off" novalidate>
+      <label for="rName">Full name</label>
+      <input id="rName" autocomplete="off" placeholder="Your full name">
+      <div class="err" data-for="rName"></div>
+      <label for="rEmail">Email address</label>
+      <input id="rEmail" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="you@example.com">
+      <div class="err" data-for="rEmail"></div>
+      <label for="rSid">Student ID</label>
+      <input id="rSid" autocomplete="off" placeholder="Your student ID">
+      <div class="err" data-for="rSid"></div>
+      <div class="row">
+        <div><label for="rCourse">Course</label><div class="suggestion-field"><input id="rCourse" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="rCourseSuggestions" placeholder="Start typing your full course name"><div id="rCourseSuggestions" class="inline-suggestions hide" role="listbox" aria-label="Suggested LNU courses"></div></div><div class="err" data-for="rCourse"></div></div>
+        <div><label for="rYear">Year level</label>
+          <select id="rYear"><option value="">Select</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+          <div class="err" data-for="rYear"></div></div>
+      </div>
+      <label for="rPass">Create a password</label>
+      <div class="password-field-wrap">
+        <input id="rPass" type="password" autocomplete="off" placeholder="Create a password">
+        <button id="rPassShow" class="password-visibility-toggle" type="button" aria-label="Show password" aria-pressed="false">Show</button>
+      </div>
+      <section id="passwordStrength" class="password-strength" data-strength="empty" aria-label="Password strength">
+        <div class="password-strength-heading"><span>Password strength</span><strong id="passwordStrengthLabel">Not set</strong></div>
+        <div id="passwordStrengthMeter" class="password-strength-meter" role="progressbar" aria-label="Password strength" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <p class="password-strength-guidance">Use at least 8 characters, including an uppercase letter, a number, and a special character.</p>
+        <ul class="password-rules">
+          <li data-password-rule="length"><span class="password-rule-mark" aria-hidden="true">✓</span>8 or more characters</li>
+          <li data-password-rule="uppercase"><span class="password-rule-mark" aria-hidden="true">✓</span>One uppercase letter</li>
+          <li data-password-rule="number"><span class="password-rule-mark" aria-hidden="true">✓</span>One number</li>
+          <li data-password-rule="special"><span class="password-rule-mark" aria-hidden="true">✓</span>One special character</li>
+        </ul>
+      </section>
+      <div class="err" data-for="rPass"></div>
+      <label for="rPass2">Confirm password</label>
+      <div class="password-field-wrap">
+        <input id="rPass2" type="password" autocomplete="off" placeholder="Enter your password again">
+        <button id="rPass2Show" class="password-visibility-toggle" type="button" aria-label="Show password" aria-pressed="false">Show</button>
+      </div>
+      <div class="err" data-for="rPass2"></div>
+      <label for="rRole">I want to join as</label>
+      <select id="rRole"><option value="">Select a role</option><option value="tutor">Tutor</option><option value="learner">Learner</option></select>
+      <div class="err" data-for="rRole"></div>
+      <div class="err" id="rErr" role="alert"></div>
+      <button class="full register-submit">Create account</button>
+      <p class="auth-switch">Already a member? <button type="button" class="link" id="toLogin">Log in</button></p>
+    </form>
+  </section>
 </div>
 
 <!-- DASHBOARD -->
@@ -979,15 +1179,12 @@ body.modal-open{overflow:hidden}
         </button>
       </nav>
       <div class="sidebar-section-label sidebar-section-divider">Connect</div>
-      <nav class="sidebar-nav" aria-label="Messages and requests">
+      <nav class="sidebar-nav" aria-label="Session navigation">
         <button class="sidebar-link" id="requestsBtn" type="button">
           <span class="sidebar-icon" aria-hidden="true">◷</span><span>Session requests</span><span id="requestCountBadge" class="unread-badge sidebar-badge hide">0</span>
         </button>
         <button class="sidebar-link" id="acceptedSessionsBtn" type="button">
           <span class="sidebar-icon" aria-hidden="true">✓</span><span>Accepted sessions</span><span id="acceptedSessionsCountBadge" class="unread-badge sidebar-badge hide">0</span>
-        </button>
-        <button class="sidebar-link" id="inboxBtn" type="button">
-          <span class="sidebar-icon" aria-hidden="true">✉</span><span>Inbox</span><span id="inboxUnreadBadge" class="unread-badge sidebar-badge hide">0</span>
         </button>
       </nav>
       <div class="sidebar-account">
@@ -1076,9 +1273,10 @@ body.modal-open{overflow:hidden}
               <label for="profileEditStudentId">Student number
                 <input id="profileEditStudentId" name="student_id" maxlength="100" required>
               </label>
-              <label for="profileEditCourse">Course
-                <input id="profileEditCourse" name="course" maxlength="120" required>
-              </label>
+              <div><label for="profileEditCourse">Course</label><div class="suggestion-field">
+                <input id="profileEditCourse" name="course" maxlength="120" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="profileEditCourseSuggestions" placeholder="Type your full course name" required>
+                <div id="profileEditCourseSuggestions" class="inline-suggestions hide" role="listbox" aria-label="Suggested LNU courses"></div>
+              </div></div>
               <label for="profileEditYear">Year level
                 <select id="profileEditYear" name="year_level" required>
                   <option value="">Select year</option>
@@ -1132,83 +1330,68 @@ body.modal-open{overflow:hidden}
     </section>
     <section id="tutorWorkspacePage" class="dashboard-page hide">
       <section id="tutorBox" class="card dashboard-page-card hide">
-        <div class="card-heading">
+        <div class="card-heading tutor-workspace-header">
           <span class="card-icon" aria-hidden="true">02</span>
           <div><h2>Tutor workspace</h2><p>Keep your teaching profile up to date.</p></div>
         </div>
-        <div class="setup-checklist">
-          <h3>Get your tutor profile ready</h3>
-          <p class="setup-checklist-caption">A few details help learners find and contact you.</p>
+        <div class="tutor-workspace-setup">
+          <div class="tutor-workspace-panel-heading">
+            <span class="tutor-workspace-step">START HERE</span>
+            <div><h3>Get your profile ready</h3><p>A few details help learners find and contact you.</p></div>
+          </div>
           <ul id="tutorSetupChecklist" class="setup-checklist-list"></ul>
         </div>
-        <h3>Subjects and availability</h3>
-        <div id="tutorTeachingProfileList" class="teaching-profile-list"></div>
-        <div class="err" id="tutorSubjectErr" role="alert"></div>
-        <form id="availabilityForm" class="availability-form">
-          <label for="tutorSubjectName">Subject
-            <input id="tutorSubjectName" list="tutorSubjectOptions" maxlength="100" autocomplete="off" required>
-            <datalist id="tutorSubjectOptions"></datalist>
-          </label>
-          <label for="availabilityDay">Day
-            <select id="availabilityDay" required>
-              <option value="">Select a day</option>
-              <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
-              <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
-            </select>
-          </label>
-          <label for="availabilityStart">Start time
-            <input id="availabilityStart" type="time" required>
-          </label>
-          <label for="availabilityEnd">End time
-            <input id="availabilityEnd" type="time" required>
-          </label>
-          <div>
-            <button id="availabilitySave">Save subject and availability</button>
-            <button type="button" id="availabilityCancel" class="ghost hide">Cancel</button>
-          </div>
-        </form>
-        <p class="sub">Choose a subject, day, and time, then save them together. Choose an existing subject to add another slot.</p>
-        <div class="err" id="availabilityErr" role="alert"></div>
-        <h3>Session rate</h3>
-        <p id="rateSummary" class="sub"></p>
-        <form id="rateForm" class="rate-form">
-          <label for="rateType">Sessions are
-            <select id="rateType">
-              <option value="free">Free</option>
-              <option value="paid">Paid</option>
-            </select>
-          </label>
-          <label id="rateAmountLabel" for="rateAmount" class="hide">Rate per hour
-            <input id="rateAmount" type="number" min="0.01" step="0.01" inputmode="decimal">
-          </label>
-          <button id="rateSave">Save rate</button>
-        </form>
-        <div class="err" id="rateErr" role="alert"></div>
-        <section class="resource-section" aria-labelledby="tutorResourceHeading">
-          <h3>Generate a two-part quiz</h3>
-          <p class="sub">Generation uses Google Gemini only when the server is configured. Review all questions and answer keys before publishing.</p>
-          <form id="tutorQuizGenerateForm" class="quiz-generation-form">
-            <label for="quizSourceResource">Source resource
-              <select id="quizSourceResource" required></select>
-            </label>
-            <label for="quizTitle">Quiz title
-              <input id="quizTitle" maxlength="120" required>
-            </label>
-            <label for="quizMcCount">Test 1 · Multiple choice
-              <input id="quizMcCount" type="number" min="1" max="30" value="5" required>
-            </label>
-            <label for="quizIdCount">Test 2 · Identification
-              <input id="quizIdCount" type="number" min="1" max="30" value="5" required>
-            </label>
-            <label class="consent-option" for="quizExternalConsent">
-              <input id="quizExternalConsent" type="checkbox" required>
-              <span>I authorize sending the extracted text of this resource to Google Gemini for quiz generation. Review Google’s data terms before using this for sensitive or restricted materials.</span>
-            </label>
-            <button id="quizGenerateButton">Generate draft</button>
-          </form>
-          <p id="tutorQuizStatus" class="resource-status" role="status"></p>
-          <div id="tutorQuizList" class="resource-list"></div>
-        </section>
+        <div class="tutor-workspace-grid">
+          <section class="tutor-workspace-panel tutor-schedule-panel">
+            <div class="tutor-workspace-panel-heading">
+              <span class="tutor-workspace-step">01</span>
+              <div><h3>Subjects &amp; weekly schedule</h3><p>Show learners what you teach and when you are available.</p></div>
+            </div>
+            <div id="tutorTeachingProfileList" class="teaching-profile-list"></div>
+            <div class="err" id="tutorSubjectErr" role="alert"></div>
+            <div class="availability-editor">
+              <div class="availability-editor-heading"><span>ADD A TIME SLOT</span><p>Connect a subject with a day and time.</p></div>
+              <form id="availabilityForm" class="availability-form">
+                <div class="suggestion-field"><label for="tutorSubjectName">Subject</label><input id="tutorSubjectName" maxlength="100" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="tutorSubjectSuggestions" required><div id="tutorSubjectSuggestions" class="inline-suggestions hide" role="listbox" aria-label="Suggested tutor subjects"></div></div>
+                <label for="availabilityDay">Day
+                  <select id="availabilityDay" required>
+                    <option value="">Select a day</option>
+                    <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+                    <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+                  </select>
+                </label>
+                <label for="availabilityStart">Start time<input id="availabilityStart" type="time" required></label>
+                <label for="availabilityEnd">End time<input id="availabilityEnd" type="time" required></label>
+                <div class="availability-form-actions">
+                  <button id="availabilitySave">Save</button>
+                  <button type="button" id="availabilityCancel" class="ghost hide">Cancel</button>
+                </div>
+              </form>
+              <div class="err" id="availabilityErr" role="alert"></div>
+            </div>
+          </section>
+          <section class="tutor-workspace-panel tutor-rate-panel">
+            <div class="tutor-workspace-panel-heading">
+              <span class="tutor-workspace-step">02</span>
+              <div><h3>Session rate</h3><p>Set the rate learners will see on your profile.</p></div>
+            </div>
+            <div class="tutor-rate-highlight"><span>YOUR CURRENT RATE</span><p id="rateSummary" class="sub"></p></div>
+            <form id="rateForm" class="rate-form">
+              <label for="rateType">Session pricing
+                <select id="rateType">
+                  <option value="free">Free</option>
+                  <option value="paid">Paid</option>
+                </select>
+              </label>
+              <label id="rateAmountLabel" for="rateAmount" class="hide">Rate per hour (PHP)
+                <span class="rate-input-wrap"><span class="rate-currency-symbol" aria-hidden="true">₱</span><input id="rateAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="60.00"></span>
+              </label>
+              <button id="rateSave">Save rate</button>
+            </form>
+            <div class="err" id="rateErr" role="alert"></div>
+            <div class="tutor-rate-note"><span aria-hidden="true">✦</span><p>Your pricing is shown in Philippine pesos and can be updated any time.</p></div>
+          </section>
+        </div>
       </section>
     </section>
     <section id="findTutorPage" class="dashboard-page hide">
@@ -1227,8 +1410,6 @@ body.modal-open{overflow:hidden}
           <button>Search tutors</button>
         </form>
         <p id="tutorSearchStatus" class="toast" role="status">Enter a tutor name or subject to search.</p>
-        <p id="messageTutorStatus" class="toast" role="status"></p>
-        <a id="messageTutorLogin" class="hide" href="/">Log in to message this tutor</a>
         <div id="tutorSearchResults" class="tutor-results"></div>
       </section>
     </section>
@@ -1268,55 +1449,6 @@ body.modal-open{overflow:hidden}
           </div>
           <div id="fullTutorMaterials"></div>
         </section>
-      </div>
-    </section>
-    <section id="messagesView" class="dashboard-page hide">
-      <div class="messages-heading">
-        <div>
-          <p class="messages-kicker">C.R.A.I. · Connect and learn</p>
-          <h1>Your messages</h1>
-          <p>Have a question? Start a conversation and learn together.</p>
-        </div>
-        <button id="messagesBackBtn" class="ghost" type="button">Back to dashboard</button>
-      </div>
-      <div id="messengerGrid" class="messenger-grid">
-        <section id="conversationListPanel" class="card inbox-panel">
-          <div class="inbox-panel-header">
-            <div class="inbox-panel-heading">
-              <h2>Inbox</h2>
-              <span id="inboxPanelUnreadBadge" class="unread-badge hide">0 unread</span>
-            </div>
-            <p class="inbox-caption">Your private conversations</p>
-            <label class="inbox-search" for="conversationSearch">
-              <input id="conversationSearch" type="search" placeholder="Search conversations" autocomplete="off">
-            </label>
-          </div>
-          <p id="inboxStatus" class="toast hide" role="status">Loading conversations…</p>
-          <div id="conversationList" class="conversation-list"></div>
-        </section>
-        <section id="chatPanel" class="card chat-card">
-          <div id="chatEmpty" class="chat-empty-state">
-            <div class="chat-empty-icon" aria-hidden="true">✉</div>
-            <h2>Your learning conversations</h2>
-            <p>Select a conversation to pick up where you left off, or message a tutor to start a new one.</p>
-          </div>
-          <div id="chatContent" class="chat-content hide">
-            <header class="chat-topbar">
-              <button id="backToInbox" class="ghost back-to-inbox" type="button">Inbox</button>
-              <img id="chatAvatar" class="chat-avatar" src="/default-avatar.svg" alt="">
-              <div class="chat-header"><h2 id="chatTitle"></h2><p id="chatSubtitle">Private conversation</p></div>
-            </header>
-            <div id="messageThread" class="message-thread" role="log" aria-live="polite"></div>
-            <div class="chat-composer-wrap">
-              <form id="messageForm" class="message-compose">
-                <textarea id="messageInput" maxlength="2000" rows="1" placeholder="Write a message…" aria-label="Message" required></textarea>
-                <button id="sendMessageBtn">Send</button>
-              </form>
-              <p id="chatStatus" class="chat-status" role="status"></p>
-            </div>
-          </div>
-        </section>
-        <div class="toast" id="soonMsg" role="status"></div>
       </div>
     </section>
     <section id="sessionRequestsView" class="dashboard-page hide">
@@ -1386,11 +1518,11 @@ body.modal-open{overflow:hidden}
         </section>
         <div class="public-tutor-details">
           <section class="card dashboard-page-card">
-            <h2>Meet here</h2>
+            <div class="session-room-heading"><h2>Meet here</h2><span class="session-room-studio-badge">TEACHING STUDIO</span></div>
             <p>Join the video call when you are ready. You can open the session quiz while keeping the call connected.</p>
             <div class="quiz-dialog-actions">
               <button id="sessionRoomCall" type="button">Join video call</button>
-              <button id="sessionRoomMessage" class="ghost" type="button">Message tutor</button>
+              <button id="sessionRoomChatButton" class="ghost" type="button" aria-controls="sessionChatWidget" aria-expanded="false">Open chat</button>
             </div>
             <p id="sessionRoomCallStatus" class="resource-status" role="status"></p>
           </section>
@@ -1434,6 +1566,32 @@ body.modal-open{overflow:hidden}
             </section>
           </section>
         </div>
+      </div>
+      <div id="sessionChatWidget" class="session-chat-popup hide">
+        <section class="session-chat-window" role="dialog" aria-modal="false" aria-labelledby="sessionChatTitle">
+          <header id="sessionChatHeader" class="session-chat-header">
+            <img id="sessionChatAvatar" src="/default-avatar.svg" alt="" class="chat-avatar">
+            <div class="session-chat-heading"><h2 id="sessionChatTitle">Session chat</h2><p>Private chat for this tutoring session</p></div>
+            <button id="sessionChatClose" class="session-chat-close" type="button" aria-label="Close chat">×</button>
+          </header>
+          <p id="sessionChatStatus" class="session-chat-status" role="status" aria-live="polite"></p>
+          <div id="sessionChatThread" class="session-chat-thread" role="log" aria-live="polite" aria-relevant="additions text"></div>
+          <form id="sessionChatForm" class="session-chat-compose" autocomplete="off">
+            <div id="sessionChatImagePreview" class="session-chat-image-preview hide" role="status">
+              <img id="sessionChatImagePreviewThumb" alt="Selected image preview">
+              <div><strong id="sessionChatImageName"></strong><span>Ready to send</span></div>
+              <button id="sessionChatImageRemove" class="session-chat-image-remove" type="button" aria-label="Remove selected image">×</button>
+            </div>
+            <div class="session-chat-compose-row">
+              <input id="sessionChatImageInput" class="hide" type="file" accept="image/jpeg,image/png,image/webp">
+              <button id="sessionChatAttach" class="session-chat-attach" type="button" aria-label="Add a picture" title="Add a picture">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+              </button>
+              <textarea id="sessionChatInput" maxlength="2000" rows="1" placeholder="Write a message…" aria-label="Write a session message" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+              <button id="sessionChatSend" type="submit" disabled>Send</button>
+            </div>
+          </form>
+        </section>
       </div>
     </section>
   </main>
@@ -1719,6 +1877,78 @@ body.modal-open{overflow:hidden}
 
 <script>
 const $ = id => document.getElementById(id);
+document.body.append($('sessionChatWidget'));
+const lnuCourseSuggestions = [
+  'Bachelor of Arts in Communication', 'Bachelor of Early Childhood Education',
+  'Bachelor of Elementary Education', 'Bachelor of Physical Education',
+  'Bachelor of Secondary Education, Major in English',
+  'Bachelor of Secondary Education, Major in Filipino',
+  'Bachelor of Secondary Education, Major in Mathematics',
+  'Bachelor of Secondary Education, Major in Science',
+  'Bachelor of Secondary Education, Major in Social Science',
+  'Bachelor of Secondary Education, Major in Values Education',
+  'Bachelor of Science in Biology',
+  'Bachelor of Science in Information Technology', 'Bachelor of Science in Mathematics',
+  'Bachelor of Science in Psychology', 'Bachelor of Science in Social Work',
+  'Bachelor of Science in Tourism Management', 'Bachelor of Special Needs Education',
+  'Bachelor of Technology and Livelihood Education', 'Bachelor of Technical-Vocational Teacher Education',
+  'Bachelor of Culture and Arts Education', 'Bachelor of Library and Information Science',
+  'Bachelor of Public Administration', 'Bachelor of Science in Criminology',
+  'Bachelor of Science in Hospitality Management', 'Bachelor of Science in Office Administration'
+];
+let availableTutorSubjectNames = [];
+function bindInlineSuggestions(inputId, menuId, getOptions) {
+  const input = $(inputId);
+  const menu = $(menuId);
+  let blurTimer;
+  const close = () => {
+    menu.classList.add('hide');
+    input.setAttribute('aria-expanded', 'false');
+  };
+  const update = () => {
+    if (input.disabled) return close();
+    const query = input.value.trim().toLocaleLowerCase();
+    const matches = getOptions().filter(option => !query || option.toLocaleLowerCase().includes(query)).slice(0, 30);
+    menu.replaceChildren();
+    matches.forEach(option => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('role', 'option');
+      button.textContent = option;
+      button.addEventListener('pointerdown', event => event.preventDefault());
+      button.addEventListener('click', () => {
+        input.value = option;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        close();
+      });
+      menu.append(button);
+    });
+    menu.classList.toggle('hide', matches.length === 0);
+    input.setAttribute('aria-expanded', String(matches.length > 0));
+  };
+  input.addEventListener('focus', update);
+  input.addEventListener('input', update);
+  input.addEventListener('blur', () => { blurTimer = setTimeout(() => {
+    if (!menu.contains(document.activeElement)) close();
+  }, 140); });
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Escape') close();
+    else if (event.key === 'ArrowDown' && !menu.classList.contains('hide')) {
+      event.preventDefault();
+      menu.querySelector('button')?.focus();
+    }
+  });
+  menu.addEventListener('focusout', event => {
+    if (!menu.contains(event.relatedTarget) && event.relatedTarget !== input) {
+      clearTimeout(blurTimer);
+      close();
+    }
+  });
+}
+bindInlineSuggestions('rCourse', 'rCourseSuggestions', () => lnuCourseSuggestions);
+bindInlineSuggestions('profileEditCourse', 'profileEditCourseSuggestions', () => lnuCourseSuggestions);
+bindInlineSuggestions('tutorSubjectName', 'tutorSubjectSuggestions', () => availableTutorSubjectNames);
+const formatTutorRate = amount => `₱${Number(amount).toLocaleString('en-PH', { maximumFractionDigits: 2 })} per hour`;
 const applyTheme = theme => {
   const selectedTheme = theme === 'night' || theme === 'dark' ? 'night' : 'light';
   if (selectedTheme === 'light') delete document.documentElement.dataset.theme;
@@ -1736,7 +1966,8 @@ document.querySelectorAll('[data-theme-toggle]').forEach(button => {
 applyTheme(document.documentElement.dataset.theme || 'light');
 const api = async (url, body, method = body ? 'POST' : 'GET') => {
   const options = { method };
-  if (body) { options.headers = { 'Content-Type': 'application/json' }; options.body = JSON.stringify(body); }
+  if (body instanceof FormData) options.body = body;
+  else if (body) { options.headers = { 'Content-Type': 'application/json' }; options.body = JSON.stringify(body); }
   let r;
   try {
     r = await fetch(url, options);
@@ -1756,6 +1987,40 @@ const api = async (url, body, method = body ? 'POST' : 'GET') => {
   return { ok: r.ok, data };
 };
 const setErr = (id, msg) => { const e = document.querySelector(`[data-for="${id}"]`); if (e) e.textContent = msg || ''; };
+const getPasswordRules = password => ({
+  length: password.length >= 8,
+  uppercase: /[A-Z]/.test(password),
+  number: /[0-9]/.test(password),
+  special: /[^A-Za-z0-9\s]/.test(password)
+});
+const clearLoginCredentials = () => {
+  $('loginForm').reset();
+  $('lEmail').value = '';
+  $('lPass').value = '';
+  $('lPass').type = 'password';
+  $('lShow').checked = false;
+  $('lErr').textContent = '';
+  setErr('lEmail', '');
+  setErr('lPass', '');
+};
+const updatePasswordStrength = () => {
+  const password = $('rPass').value;
+  const rules = getPasswordRules(password);
+  const score = Object.values(rules).filter(Boolean).length;
+  const strength = !password ? 'empty' : score === 4 ? 'strong' : score === 3 ? 'moderate' : 'weak';
+  $('passwordStrength').dataset.strength = strength;
+  $('passwordStrengthLabel').textContent = strength === 'empty' ? 'Not set' : `${strength[0].toUpperCase()}${strength.slice(1)}`;
+  $('passwordStrengthMeter').setAttribute('aria-valuenow', String(score));
+  [...$('passwordStrengthMeter').children].forEach((segment, index) => segment.classList.toggle('filled', index < score));
+  document.querySelectorAll('[data-password-rule]').forEach(item => {
+    item.classList.toggle('met', Boolean(rules[item.dataset.passwordRule]));
+  });
+  return rules;
+};
+$('rPass').addEventListener('input', () => {
+  updatePasswordStrength();
+  setErr('rPass', '');
+});
 const animateView = element => {
   element.classList.remove('view-enter');
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1768,8 +2033,9 @@ const show = view => {
   ['auth', 'dashboard'].forEach(v => $(v).classList.toggle('hide', v !== view));
   if (wasHidden) animateView(target);
 };
-let activeConversation = null;
+let activeSessionConversation = null;
 let logoutReturnFocus = null;
+let registerReturnFocus = null;
 let publicTutorId = null;
 let pendingSessionTutorId = null;
 let pendingSessionSubjectId = null;
@@ -1799,8 +2065,13 @@ let activeSessionQuizRunId = null;
 let sessionQuizInProgress = false;
 let sessionQuizReadyPreferences = {};
 let activeVideoCall = null;
-let messagePollTimer = null;
-let messagePollInFlight = false;
+let sessionChatPollTimer = null;
+let sessionChatPollInFlight = false;
+let sessionChatOpening = false;
+let sessionChatOpenToken = 0;
+let sessionChatSending = false;
+let sessionChatDragCleanup = null;
+let sessionChatImagePreviewUrl = null;
 let dashboardClockTimer = null;
 let realtimeSocket = null;
 let realtimeReconnectTimer = null;
@@ -1867,10 +2138,11 @@ function connectRealtimeChat() {
       return;
     }
     if (message.type !== 'new_message') return;
-    if (activeConversation && activeConversation.id === message.conversation_id) {
-      refreshMessages(true);
+    if (activeSessionConversation && activeSessionConversation.id === message.conversation_id
+        && !$('sessionChatWidget').classList.contains('hide')) {
+      refreshSessionChatMessages(true);
     } else {
-      refreshInbox();
+      refreshSessionRequests();
     }
   };
   socket.onerror = () => socket.close();
@@ -1979,17 +2251,32 @@ async function togglePushNotifications() {
     button.disabled = false;
   }
 }
-const swap = reg => {
-  const form = $(reg ? 'regForm' : 'loginForm');
-  const wasHidden = form.classList.contains('hide');
-  $('loginForm').classList.toggle('hide', reg);
-  $('regForm').classList.toggle('hide', !reg);
-  if (wasHidden) animateView(form);
-  $('authHeading').textContent = reg ? 'Create your account' : 'Welcome back';
-  $('authSubheading').textContent = reg
-    ? 'Join the C.R.A.I. learning community.'
-    : 'Sign in to continue to your learning community.';
-};
+function openRegisterDialog() {
+  if (!$('registerDialog').classList.contains('hide')) return;
+  $('regForm').reset();
+  $('regForm').querySelectorAll('.err').forEach(error => { error.textContent = ''; });
+  $('rPass').type = 'password';
+  $('rPass2').type = 'password';
+  $('rPassShow').textContent = 'Show';
+  $('rPass2Show').textContent = 'Show';
+  $('rPassShow').setAttribute('aria-pressed', 'false');
+  $('rPass2Show').setAttribute('aria-pressed', 'false');
+  updatePasswordStrength();
+  clearLoginCredentials();
+  registerReturnFocus = $('toReg');
+  $('registerDialog').classList.remove('hide');
+  document.body.classList.add('modal-open');
+  $('rName').focus();
+}
+
+function closeRegisterDialog(restoreFocus = true) {
+  $('registerDialog').classList.add('hide');
+  document.body.classList.remove('modal-open');
+  if (restoreFocus && registerReturnFocus?.isConnected) registerReturnFocus.focus();
+  registerReturnFocus = null;
+}
+
+const swap = register => register ? openRegisterDialog() : closeRegisterDialog();
 let editingAvailabilityId = null;
 let editingAvailabilitySubjectId = null;
 let activeSessionRoomTimer = null;
@@ -2014,6 +2301,8 @@ async function route() {
         await route();
         window.history.pushState({ tutorProfile: true }, '', `/tutors/${publicProfileMatch[1]}`);
       } else {
+        closeRegisterDialog(false);
+        clearLoginCredentials();
         show('auth');
       }
     }
@@ -2022,19 +2311,22 @@ async function route() {
   }
   const { ok, data } = await api('/dashboard');
   if (!ok) {
-    stopMessagePolling();
+    stopSessionChatPolling();
     stopDashboardClock();
     stopRealtimeChat();
     if (data.networkError && !$('dashboard').classList.contains('hide')) {
       $('soonMsg').textContent = data.error;
       return;
     }
+    closeRegisterDialog(false);
+    clearLoginCredentials();
     show('auth');
     $('notice').textContent = data.networkError ? data.error : '';
     return;
   }
-  stopMessagePolling();
-  activeConversation = null;
+  stopSessionChatPolling();
+  activeSessionConversation = null;
+  closeSessionChat();
   currentUserId = data.id;
   currentProfileData = data;
   $('dashboard').dataset.role = data.role;
@@ -2045,7 +2337,6 @@ async function route() {
   document.querySelectorAll('.dashboard-page').forEach(page => {
     page.classList.toggle('hide', page.id !== 'dashboardHome');
   });
-  $('messengerGrid').classList.remove('chat-open');
   $('welcome').textContent = 'Welcome, ' + data.full_name + '!';
   $('roleLine').textContent = data.role.charAt(0).toUpperCase() + data.role.slice(1);
   $('profileName').textContent = data.full_name;
@@ -2064,7 +2355,7 @@ async function route() {
     await refreshTutorSubjects();
     $('rateSummary').textContent = data.is_free
       ? 'Sessions are free.'
-      : `Rate: ${data.rate_per_hour} per hour.`;
+      : `Rate: ${formatTutorRate(data.rate_per_hour)}.`;
     $('rateType').value = data.is_free ? 'free' : 'paid';
     $('rateAmount').value = data.rate_per_hour ?? '';
     $('rateAmountLabel').classList.toggle('hide', data.is_free);
@@ -2088,11 +2379,6 @@ async function route() {
   if (query.has('requestTutor') && Number.isSafeInteger(requestTutorId) && requestTutorId > 0) {
     window.location.replace(`/tutors/${requestTutorId}`);
     return;
-  }
-  const pendingTutorId = Number(query.get('messageTutor'));
-  if (Number.isSafeInteger(pendingTutorId) && pendingTutorId > 0) {
-    window.history.replaceState(null, '', window.location.pathname);
-    await startTutorConversationById(pendingTutorId);
   }
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -2152,7 +2438,7 @@ function renderProfileDetails(data) {
     rate.id = 'profileTutorRate';
     rate.textContent = data.is_free
       ? 'Free'
-      : `${data.rate_per_hour} per hour`;
+      : formatTutorRate(data.rate_per_hour);
     const publicProfileLink = document.createElement('a');
     publicProfileLink.href = `/tutors/${data.id}`;
     publicProfileLink.textContent = 'View public tutor profile';
@@ -2268,15 +2554,14 @@ function setActiveDashboardLink(activeButton) {
 }
 
 function showDashboardPage(pageId, activeButton) {
-  stopMessagePolling();
-  activeConversation = null;
+  stopSessionChatPolling();
+  activeSessionConversation = null;
+  closeSessionChat();
   document.querySelectorAll('.dashboard-page').forEach(page => {
     page.classList.toggle('hide', page.id !== pageId);
   });
-  $('messengerGrid').classList.remove('chat-open');
-  $('chatContent').classList.add('hide');
-  $('chatEmpty').classList.remove('hide');
-  animateView($(pageId));
+  if (pageId === 'sessionRoomView') $(pageId).classList.remove('view-enter');
+  else animateView($(pageId));
   setActiveDashboardLink(activeButton);
   window.scrollTo({
     top: 0,
@@ -2436,13 +2721,7 @@ async function removeAvatar() {
 }
 
 function renderTutorSubjects(subjects, availableSubjects) {
-  const options = $('tutorSubjectOptions');
-  options.replaceChildren();
-  availableSubjects.forEach(subject => {
-    const option = document.createElement('option');
-    option.value = subject.subject_name;
-    options.append(option);
-  });
+  availableTutorSubjectNames = availableSubjects.map(subject => subject.subject_name);
   renderTutorTeachingProfile();
 }
 
@@ -2619,14 +2898,6 @@ async function refreshTutorResources() {
     return;
   }
   currentTutorResources = data.resources;
-  const sourceSelect = $('quizSourceResource');
-  sourceSelect.replaceChildren();
-  currentTutorResources.forEach(resource => {
-    const option = document.createElement('option');
-    option.value = resource.id;
-    option.textContent = `${resource.title} · ${resource.subject_name}`;
-    sourceSelect.append(option);
-  });
   const visibleResources = tutorResourceFilterSubjectId === null
     ? data.resources
     : data.resources.filter(
@@ -2724,73 +2995,6 @@ async function refreshTutorResources() {
     card.append(details);
     list.append(card);
   });
-  await refreshTutorQuizzes();
-}
-
-async function refreshTutorQuizzes() {
-  const list = $('tutorQuizList');
-  const status = $('tutorQuizStatus');
-  list.replaceChildren();
-  const { ok, data } = await api('/api/quizzes');
-  if (!ok) {
-    status.textContent = data.error || 'Could not load your quizzes.';
-    return;
-  }
-  status.textContent = data.quizzes.length
-    ? `${data.quizzes.length} quiz${data.quizzes.length === 1 ? '' : 'zes'}`
-    : 'No quizzes yet.';
-  data.quizzes.forEach(quiz => {
-    const card = document.createElement('article');
-    card.className = 'resource-card';
-    const heading = document.createElement('h4');
-    heading.textContent = quiz.title;
-    const details = document.createElement('p');
-    details.textContent =
-      `${quiz.resource_title} · ${quiz.subject_name} · ${quiz.question_count} questions · ${quiz.status}`;
-    const actions = document.createElement('div');
-    actions.className = 'resource-actions';
-    const review = document.createElement('button');
-    review.type = 'button';
-    review.className = 'ghost';
-    review.textContent = quiz.status === 'draft' ? 'Review draft' : 'View answer key';
-    review.onclick = () => openTutorQuiz(quiz.id);
-    actions.append(review);
-    if (quiz.status === 'published') {
-      const results = document.createElement('button');
-      results.type = 'button';
-      results.className = 'ghost';
-      results.textContent = 'View learner results';
-      results.onclick = () => showTutorQuizAttempts(quiz.id, quiz.title);
-      actions.append(results);
-      const assignLabel = document.createElement('label');
-      assignLabel.textContent = 'Assign to learner ID';
-      const learnerId = document.createElement('input');
-      learnerId.type = 'number';
-      learnerId.min = '1';
-      learnerId.step = '1';
-      learnerId.inputMode = 'numeric';
-      learnerId.required = true;
-      assignLabel.append(learnerId);
-      const assign = document.createElement('button');
-      assign.type = 'button';
-      assign.className = 'ghost';
-      assign.textContent = 'Assign quiz';
-      assign.onclick = async () => {
-        const id = Number(learnerId.value);
-        if (!Number.isSafeInteger(id) || id < 1) {
-          status.textContent = 'Enter a valid learner ID.';
-          return;
-        }
-        const result = await api(`/api/quizzes/${quiz.id}/assign`, { learner_id: id });
-        status.textContent = result.ok
-          ? 'Quiz assigned.'
-          : result.data.error || 'Could not assign quiz.';
-      };
-      actions.append(assignLabel, assign);
-    }
-    card.append(heading, details, actions);
-    list.append(card);
-  });
 }
 
 function openQuizDialog(title, status = '') {
@@ -2833,7 +3037,7 @@ function closeQuizDialog() {
 async function openTutorQuiz(quizId, statusMessage = '', sessionRequestId = null) {
   const { ok, data } = await api(`/api/quizzes/${quizId}`);
   if (!ok) {
-    $('tutorQuizStatus').textContent = data.error || 'Could not load quiz.';
+    $('sessionQuizBuilderStatus').textContent = data.error || 'Could not load quiz.';
     return;
   }
   const quiz = data.quiz;
@@ -3009,7 +3213,6 @@ async function openTutorQuiz(quizId, statusMessage = '', sessionRequestId = null
       return false;
     }
     $('quizDialogStatus').textContent = 'Draft saved.';
-    await refreshTutorQuizzes();
     return true;
   };
   form.onsubmit = async event => {
@@ -3056,8 +3259,7 @@ async function openTutorQuiz(quizId, statusMessage = '', sessionRequestId = null
       return;
     }
     closeQuizDialog();
-    await refreshTutorQuizzes();
-    $('tutorQuizStatus').textContent = 'Quiz published. Learners can now access it by subject or assignment.';
+    $('quizDialogStatus').textContent = 'Quiz published.';
   };
   const discard = document.createElement('button');
   discard.type = 'button';
@@ -3070,7 +3272,6 @@ async function openTutorQuiz(quizId, statusMessage = '', sessionRequestId = null
       return;
     }
     closeQuizDialog();
-    await refreshTutorQuizzes();
   };
   actions.append(publish, discard);
   content.append(actions);
@@ -3121,7 +3322,6 @@ async function openTutorQuiz(quizId, statusMessage = '', sessionRequestId = null
       $('quizDialogStatus').textContent = result.data.error || 'Could not regenerate quiz.';
       return;
     }
-    await refreshTutorQuizzes();
       await openTutorQuiz(
         quiz.id,
         'Regenerated draft. Review every question and answer key.',
@@ -3138,7 +3338,7 @@ async function showTutorQuizAttempts(quizId, title) {
     api(`/api/quizzes/${quizId}`)
   ]);
   if (!attemptResult.ok || !quizResult.ok) {
-    $('tutorQuizStatus').textContent =
+    $('sessionRoomQuizStatus').textContent =
       attemptResult.data.error || quizResult.data.error || 'Could not load quiz results.';
     return;
   }
@@ -3358,29 +3558,6 @@ async function recordQuizFocusEvent(eventType) {
   }
 }
 
-$('tutorQuizGenerateForm').onsubmit = async event => {
-  event.preventDefault();
-  const button = $('quizGenerateButton');
-  const status = $('tutorQuizStatus');
-  button.disabled = true;
-  status.textContent = 'Generating a draft from the selected source…';
-  const resourceId = Number($('quizSourceResource').value);
-  const { ok, data } = await api(`/api/resources/${resourceId}/quizzes/generate`, {
-    title: $('quizTitle').value,
-    multiple_choice_count: Number($('quizMcCount').value),
-    identification_count: Number($('quizIdCount').value),
-    external_ai_consent: $('quizExternalConsent').checked
-  });
-  button.disabled = false;
-  if (!ok) {
-    status.textContent = data.error || 'Quiz generation failed.';
-    return;
-  }
-  status.textContent = data.message;
-  await refreshTutorQuizzes();
-  await openTutorQuiz(data.id, data.message);
-};
-
 $('quizDialogClose').onclick = closeQuizDialog;
 $('quizDialog').onclick = event => {
   if (event.target === $('quizDialog')) closeQuizDialog();
@@ -3390,6 +3567,7 @@ $('leaveCallButton').onclick = () => closeVideoCall();
 $('videoCallMinimize').onclick = () => {
   if (document.body.classList.contains('session-quiz-open')) return;
   const minimized = $('videoCallDialog').classList.toggle('session-call-dock');
+  if (!minimized) closeSessionChat();
   $('videoCallMinimize').textContent = minimized ? 'Restore call' : 'Minimize call';
   document.body.classList.toggle('modal-open', !minimized);
 };
@@ -3502,9 +3680,7 @@ async function loadPublicTutorProfile(tutorId) {
   }
   $('publicTutorRate').textContent = data.is_free
     ? 'Free'
-    : `${data.rate_per_hour} per hour`;
-  $('messageTutorStatus').textContent = '';
-  $('messageTutorLogin').classList.add('hide');
+    : formatTutorRate(data.rate_per_hour);
 }
 
 async function loadFullTutorProfile(tutorId) {
@@ -3546,7 +3722,7 @@ async function loadFullTutorProfile(tutorId) {
     item.textContent = 'Schedule to be arranged with the tutor.';
     days.append(item);
   }
-  $('fullTutorRate').textContent = data.is_free ? 'Free sessions' : `${data.rate_per_hour} per hour`;
+  $('fullTutorRate').textContent = data.is_free ? 'Free sessions' : formatTutorRate(data.rate_per_hour);
   $('fullTutorStatus').textContent = '';
   $('fullTutorContent').classList.remove('hide');
   const materials = $('fullTutorMaterials');
@@ -3893,7 +4069,9 @@ $('tutorPublicProfile').onclick = event => {
   if (event.target === $('tutorPublicProfile')) closeTutorProfile();
 };
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !$('logoutConfirmDialog').classList.contains('hide')) {
+  if (event.key === 'Escape' && !$('registerDialog').classList.contains('hide')) {
+    closeRegisterDialog();
+  } else if (event.key === 'Escape' && !$('logoutConfirmDialog').classList.contains('hide')) {
     closeLogoutConfirmation();
   } else if (event.key === 'Escape' && !$('sessionRequestSuccessDialog').classList.contains('hide')) {
     closeSessionRequestSuccess();
@@ -3936,28 +4114,6 @@ function formatMessageTime(value) {
     : date.toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
 }
 
-function formatConversationTime(value) {
-  if (!value) return '';
-  const normalized = value.includes('T') ? value : `${value.replace(' ', 'T')}Z`;
-  const date = new Date(normalized);
-  if (Number.isNaN(date.getTime())) return value;
-  const sameDay = date.toDateString() === new Date().toDateString();
-  return sameDay
-    ? date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-    : date.toLocaleDateString([], { month: 'short', day: 'numeric' });
-}
-
-function updateUnreadBadge(conversations) {
-  const unread = conversations.reduce((total, conversation) => total + conversation.unread_count, 0);
-  const badge = $('inboxUnreadBadge');
-  badge.textContent = unread > 99 ? '99+' : String(unread);
-  badge.classList.toggle('hide', unread === 0);
-  $('inboxBtn').setAttribute('aria-label', unread ? `Inbox, ${unread} unread messages` : 'Inbox');
-  const panelBadge = $('inboxPanelUnreadBadge');
-  panelBadge.textContent = unread ? `${unread} unread` : '0 unread';
-  panelBadge.classList.toggle('hide', unread === 0);
-}
-
 function setConversationAvatar(image, userId, userName, hasPhoto) {
   image.onerror = () => {
     image.onerror = null;
@@ -3970,106 +4126,228 @@ function setConversationAvatar(image, userId, userName, hasPhoto) {
     : '/default-avatar.svg';
 }
 
-async function refreshInbox() {
-  const { ok, data } = await api('/conversations');
-  if (!ok) {
-    $('inboxStatus').textContent = data.error || 'Could not load conversations.';
-    return [];
-  }
-  const conversations = data.conversations;
-  updateUnreadBadge(conversations);
-  const list = $('conversationList');
-  list.replaceChildren();
-  const search = $('conversationSearch').value.trim().toLocaleLowerCase();
-  const visibleConversations = conversations.filter(conversation =>
-    conversation.other_user_name.toLocaleLowerCase().includes(search)
-    || (conversation.latest_message || '').toLocaleLowerCase().includes(search)
-  );
-  if (!conversations.length) {
-    $('inboxStatus').textContent = '';
-    const empty = document.createElement('div');
-    empty.className = 'messenger-empty';
-    empty.textContent = 'No conversations yet. Visit a tutor profile to start a chat.';
-    list.append(empty);
-    return conversations;
-  }
-  if (!visibleConversations.length) {
-    $('inboxStatus').textContent = '';
-    const empty = document.createElement('div');
-    empty.className = 'messenger-empty';
-    empty.textContent = 'No conversations match your search.';
-    list.append(empty);
-    return conversations;
-  }
-  $('inboxStatus').textContent = '';
-  visibleConversations.forEach(conversation => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'conversation-item';
-    if (conversation.unread_count) button.classList.add('unread');
-    if (activeConversation && activeConversation.id === conversation.id) button.classList.add('active');
-    const avatar = document.createElement('img');
-    avatar.className = 'conversation-avatar';
-    setConversationAvatar(
-      avatar,
-      conversation.other_user_id,
-      conversation.other_user_name,
-      conversation.has_profile_photo
-    );
-    const copy = document.createElement('span');
-    copy.className = 'conversation-copy';
-    const name = document.createElement('span');
-    name.className = 'conversation-name';
-    const otherName = document.createElement('span');
-    otherName.className = 'conversation-name-text';
-    otherName.textContent = conversation.other_user_name;
-    name.append(otherName);
-    const time = document.createElement('span');
-    time.className = 'conversation-time';
-    time.textContent = formatConversationTime(conversation.latest_sent_at || conversation.created_at);
-    if (conversation.unread_count) {
-      const unread = document.createElement('span');
-      unread.className = 'unread-badge';
-      unread.textContent = conversation.unread_count > 99 ? '99+' : String(conversation.unread_count);
-      name.append(unread);
+async function openSessionChat() {
+  if (!activeSessionRoom || sessionChatOpening) return;
+  sessionChatOpening = true;
+  const openToken = ++sessionChatOpenToken;
+  const requestId = activeSessionRoom.id;
+  const widget = $('sessionChatWidget');
+  widget.classList.remove('hide');
+  $('sessionRoomChatButton').setAttribute('aria-expanded', 'true');
+  $('sessionChatInput').disabled = true;
+  $('sessionChatSend').disabled = true;
+  positionSessionChatNearButton();
+  $('sessionChatStatus').textContent = 'Opening your session chat…';
+  if (!activeSessionConversation || activeSessionConversation.session_request_id !== requestId) {
+    let { ok, data } = await api(`/api/session-requests/${requestId}/conversation`, {});
+    if (openToken !== sessionChatOpenToken) return;
+    if (!ok) {
+      const otherUserId = Number(activeSessionRoom.direction === 'received'
+        ? activeSessionRoom.learner_id : activeSessionRoom.tutor_id);
+      const fallback = await api('/conversations', { other_user_id: otherUserId });
+      if (openToken !== sessionChatOpenToken) return;
+      if (fallback.ok) {
+        const list = await api('/conversations');
+        const existing = list.ok && Array.isArray(list.data.conversations)
+          ? list.data.conversations.find(item => Number(item.id) === Number(fallback.data.id)) : null;
+        data = {
+          id: fallback.data.id,
+          other_user_id: otherUserId,
+          other_user_name: existing?.other_user_name || (activeSessionRoom.direction === 'received'
+            ? activeSessionRoom.learner_name : activeSessionRoom.tutor.full_name),
+          has_profile_photo: Boolean(existing?.has_profile_photo)
+        };
+        ok = true;
+      }
     }
-    name.append(time);
-    const preview = document.createElement('span');
-    preview.className = 'conversation-preview';
-    preview.textContent = conversation.latest_message || 'No messages yet';
-    copy.append(name, preview);
-    button.append(avatar, copy);
-    button.onclick = () => openConversation(conversation);
-    list.append(button);
-  });
-  return conversations;
+    if ($('sessionChatWidget').classList.contains('hide')) {
+      sessionChatOpening = false;
+      return;
+    }
+    if (!ok) {
+      $('sessionChatStatus').textContent = data.error || 'Could not open session chat.';
+      sessionChatOpening = false;
+      $('sessionChatInput').disabled = true;
+      $('sessionChatSend').disabled = true;
+      return;
+    }
+    activeSessionConversation = {
+      id: data.id,
+      session_request_id: requestId,
+      other_user_id: data.other_user_id,
+      other_user_name: data.other_user_name,
+      current_user_id: currentUserId
+    };
+    $('sessionChatTitle').textContent = data.other_user_name;
+    setConversationAvatar($('sessionChatAvatar'), data.other_user_id, data.other_user_name, data.has_profile_photo);
+  }
+  await refreshSessionChatMessages(true);
+  if (openToken !== sessionChatOpenToken) return;
+  if ($('sessionChatWidget').classList.contains('hide')) {
+    sessionChatOpening = false;
+    return;
+  }
+  startSessionChatPolling();
+  sessionChatOpening = false;
+  $('sessionChatInput').disabled = false;
+  updateSessionChatSendButton();
+  $('sessionChatInput').focus();
 }
 
-async function refreshMessages(markRead = true) {
-  if (!activeConversation) return;
-  const conversationId = activeConversation.id;
+function updateSessionChatSendButton() {
+  const hasText = Boolean($('sessionChatInput').value.trim());
+  const hasImage = Boolean($('sessionChatImageInput').files?.length);
+  $('sessionChatSend').disabled = !activeSessionConversation || sessionChatOpening
+    || sessionChatSending || (!hasText && !hasImage);
+}
+
+function clearSessionChatImage() {
+  if (sessionChatImagePreviewUrl) URL.revokeObjectURL(sessionChatImagePreviewUrl);
+  sessionChatImagePreviewUrl = null;
+  $('sessionChatImageInput').value = '';
+  $('sessionChatImagePreviewThumb').removeAttribute('src');
+  $('sessionChatImagePreview').classList.add('hide');
+  updateSessionChatSendButton();
+}
+
+function selectSessionChatImage() {
+  const file = $('sessionChatImageInput').files[0];
+  if (!file) return;
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+  if (!allowedTypes.includes(file.type)) {
+    $('sessionChatStatus').textContent = 'Choose a JPEG, PNG, or WebP image.';
+    clearSessionChatImage();
+    return;
+  }
+  if (file.size > 4 * 1024 * 1024) {
+    $('sessionChatStatus').textContent = 'Images must be 4 MB or smaller.';
+    clearSessionChatImage();
+    return;
+  }
+  if (sessionChatImagePreviewUrl) URL.revokeObjectURL(sessionChatImagePreviewUrl);
+  sessionChatImagePreviewUrl = URL.createObjectURL(file);
+  $('sessionChatImagePreviewThumb').src = sessionChatImagePreviewUrl;
+  $('sessionChatImageName').textContent = file.name;
+  $('sessionChatImagePreview').classList.remove('hide');
+  $('sessionChatStatus').textContent = '';
+  updateSessionChatSendButton();
+}
+
+function positionSessionChatNearButton() {
+  const widget = $('sessionChatWidget');
+  const button = $('sessionRoomChatButton');
+  if (!button || !widget) return;
+  const buttonRect = button.getBoundingClientRect();
+  const chatRect = widget.getBoundingClientRect();
+  const gap = 12;
+  const margin = 10;
+  let left;
+  let top;
+  if (window.innerWidth <= 560) {
+    left = margin;
+    top = buttonRect.bottom + gap;
+    if (top + chatRect.height > window.innerHeight - margin) top = buttonRect.top - chatRect.height - gap;
+  } else {
+    left = buttonRect.right + gap;
+    if (left + chatRect.width > window.innerWidth - margin) left = buttonRect.left - chatRect.width - gap;
+    top = buttonRect.top;
+  }
+  left = Math.max(margin, Math.min(left, window.innerWidth - chatRect.width - margin));
+  top = Math.max(margin, Math.min(top, window.innerHeight - chatRect.height - margin));
+  widget.style.left = `${left}px`;
+  widget.style.top = `${top}px`;
+}
+
+function closeSessionChat() {
+  sessionChatOpenToken += 1;
+  sessionChatOpening = false;
+  stopSessionChatDrag();
+  $('sessionChatWidget').classList.add('hide');
+  $('sessionRoomChatButton').setAttribute('aria-expanded', 'false');
+  stopSessionChatPolling();
+}
+
+function stopSessionChatDrag() {
+  if (sessionChatDragCleanup) {
+    sessionChatDragCleanup();
+    sessionChatDragCleanup = null;
+  }
+  $('sessionChatHeader').classList.remove('dragging');
+}
+
+function beginSessionChatDrag(event) {
+  if (event.button !== 0 || event.target.closest('button')) return;
+  event.preventDefault();
+  stopSessionChatDrag();
+  const widget = $('sessionChatWidget');
+  const header = $('sessionChatHeader');
+  const rect = widget.getBoundingClientRect();
+  const startX = event.clientX;
+  const startY = event.clientY;
+  const startLeft = rect.left;
+  const startTop = rect.top;
+  const onMove = moveEvent => {
+    if (moveEvent.pointerId !== event.pointerId) return;
+    const margin = 8;
+    const maxLeft = Math.max(margin, window.innerWidth - widget.offsetWidth - margin);
+    const maxTop = Math.max(margin, window.innerHeight - widget.offsetHeight - margin);
+    widget.style.left = `${Math.max(margin, Math.min(startLeft + moveEvent.clientX - startX, maxLeft))}px`;
+    widget.style.top = `${Math.max(margin, Math.min(startTop + moveEvent.clientY - startY, maxTop))}px`;
+  };
+  const onEnd = endEvent => {
+    if (endEvent.pointerId === event.pointerId) stopSessionChatDrag();
+  };
+  header.classList.add('dragging');
+  document.addEventListener('pointermove', onMove);
+  document.addEventListener('pointerup', onEnd);
+  document.addEventListener('pointercancel', onEnd);
+  sessionChatDragCleanup = () => {
+    document.removeEventListener('pointermove', onMove);
+    document.removeEventListener('pointerup', onEnd);
+    document.removeEventListener('pointercancel', onEnd);
+  };
+}
+
+async function refreshSessionChatMessages(markRead = true) {
+  if (!activeSessionConversation || $('sessionChatWidget').classList.contains('hide')) return;
+  const conversationId = activeSessionConversation.id;
   if (markRead) {
     const readResult = await api(`/conversations/${conversationId}/read`, {}, 'PUT');
-    if (!activeConversation || activeConversation.id !== conversationId) return;
+    if (!activeSessionConversation || activeSessionConversation.id !== conversationId) return;
     if (!readResult.ok) {
-      $('chatStatus').textContent = readResult.data.error || 'Could not mark messages as read.';
+      $('sessionChatStatus').textContent = readResult.data.error || 'Could not mark messages as read.';
       return;
     }
   }
   const { ok, data } = await api(`/conversations/${conversationId}/messages`);
-  if (!activeConversation || activeConversation.id !== conversationId) return;
+  if (!activeSessionConversation || activeSessionConversation.id !== conversationId) return;
   if (!ok) {
-    $('chatStatus').textContent = data.error || 'Could not load messages.';
+    $('sessionChatStatus').textContent = data.error || 'Could not load session messages.';
     return;
   }
-  $('chatStatus').textContent = '';
-  const thread = $('messageThread');
+  $('sessionChatStatus').textContent = '';
+  const thread = $('sessionChatThread');
   const shouldScroll = thread.scrollTop + thread.clientHeight >= thread.scrollHeight - 40;
-  thread.replaceChildren();
+  const existingIds = new Set(
+    Array.from(thread.querySelectorAll('[data-message-id]'), bubble => bubble.dataset.messageId)
+  );
+  if (!data.messages.length) {
+    if (!thread.querySelector('.messenger-empty')) {
+      const empty = document.createElement('p');
+      empty.className = 'messenger-empty';
+      empty.textContent = 'Start the conversation about your session.';
+      thread.replaceChildren(empty);
+    }
+    return;
+  }
+  thread.querySelector('.messenger-empty')?.remove();
+  let addedMessage = false;
   data.messages.forEach(message => {
+    if (existingIds.has(String(message.id))) return;
     const bubble = document.createElement('article');
     bubble.className = 'message-bubble';
-    if (message.sender_id === activeConversation.current_user_id) bubble.classList.add('own');
+    bubble.dataset.messageId = String(message.id);
+    if (message.sender_id === activeSessionConversation.current_user_id) bubble.classList.add('own');
     const meta = document.createElement('div');
     meta.className = 'message-meta';
     const sender = document.createElement('strong');
@@ -4078,100 +4356,47 @@ async function refreshMessages(markRead = true) {
     time.dateTime = message.sent_at;
     time.textContent = formatMessageTime(message.sent_at);
     meta.append(sender, time);
-    const content = document.createElement('p');
-    content.className = 'message-content';
-    content.textContent = message.content;
-    bubble.append(meta, content);
-    thread.append(bubble);
-  });
-  if (!data.messages.length) {
-    const empty = document.createElement('p');
-    empty.className = 'messenger-empty';
-    empty.textContent = 'This is the start of your conversation.';
-    thread.append(empty);
-  }
-  if (shouldScroll || data.messages.length <= 1) thread.scrollTop = thread.scrollHeight;
-  await refreshInbox();
-}
-
-function stopMessagePolling() {
-  if (messagePollTimer !== null) {
-    window.clearInterval(messagePollTimer);
-    messagePollTimer = null;
-  }
-}
-
-function startMessagePolling() {
-  stopMessagePolling();
-  messagePollTimer = window.setInterval(async () => {
-    if (messagePollInFlight) return;
-    messagePollInFlight = true;
-    try {
-      if (activeConversation) await refreshMessages(true);
-      else await refreshInbox();
-    } catch {
-      $('chatStatus').textContent = 'Connection interrupted. Retrying…';
-    } finally {
-      messagePollInFlight = false;
+    bubble.append(meta);
+    if (message.has_image) {
+      const image = document.createElement('img');
+      image.className = 'message-image';
+      image.src = `/conversations/${conversationId}/messages/${message.id}/image`;
+      image.alt = message.sender_id === activeSessionConversation.current_user_id
+        ? 'Picture you sent' : `Picture sent by ${message.sender_name}`;
+      image.loading = 'lazy';
+      bubble.append(image);
     }
-  }, 30000);
-}
-
-async function openConversation(conversation) {
-  activeConversation = {
-    id: conversation.id,
-    other_user_id: conversation.other_user_id,
-    other_user_name: conversation.other_user_name,
-    current_user_id: currentUserId
-  };
-  $('chatTitle').textContent = conversation.other_user_name;
-  setConversationAvatar(
-    $('chatAvatar'),
-    conversation.other_user_id,
-    conversation.other_user_name,
-    conversation.has_profile_photo
-  );
-  $('chatEmpty').classList.add('hide');
-  $('chatContent').classList.remove('hide');
-  animateView($('chatContent'));
-  $('messengerGrid').classList.add('chat-open');
-  $('chatStatus').textContent = '';
-  await refreshMessages(true);
-  startMessagePolling();
-}
-
-async function showInbox() {
-  showDashboardPage('messagesView', $('inboxBtn'));
-  await refreshInbox();
-  startMessagePolling();
-}
-
-async function startTutorConversationById(tutorId, statusElement = $('messageTutorStatus')) {
-  statusElement.textContent = 'Opening conversation…';
-  $('messageTutorLogin').classList.add('hide');
-  $('messageTutorLogin').href = `/?messageTutor=${encodeURIComponent(tutorId)}`;
-  const { ok, data } = await api('/conversations', { other_user_id: tutorId });
-  if (!ok) {
-    statusElement.textContent = data.error || 'Could not start a conversation.';
-    if (data.error === 'Not authenticated') $('messageTutorLogin').classList.remove('hide');
-    return;
+    if (message.content) {
+      const content = document.createElement('p');
+      content.className = 'message-content';
+      content.textContent = message.content;
+      bubble.append(content);
+    }
+    thread.append(bubble);
+    addedMessage = true;
+  });
+  if (addedMessage && (shouldScroll || thread.querySelectorAll('[data-message-id]').length === 1)) {
+    thread.scrollTop = thread.scrollHeight;
   }
-  const { ok: userOk, data: userData } = await api('/dashboard');
-  if (!userOk) {
-    statusElement.textContent = userData.error || 'Please log in to message this tutor.';
-    $('messageTutorLogin').classList.remove('hide');
-    return;
-  }
-  currentUserId = userData.id;
-  statusElement.textContent = '';
-  if (!$('tutorPublicProfile').classList.contains('hide')) closeTutorProfile();
-  show('dashboard');
-  showDashboardPage('messagesView', $('inboxBtn'));
-  const conversations = await refreshInbox();
-  const conversation = conversations.find(item => item.id === data.id);
-  if (conversation) await openConversation(conversation);
 }
 
+function stopSessionChatPolling() {
+  if (sessionChatPollTimer !== null) {
+    window.clearInterval(sessionChatPollTimer);
+    sessionChatPollTimer = null;
+  }
+}
+
+function startSessionChatPolling() {
+  stopSessionChatPolling();
+  sessionChatPollTimer = window.setInterval(() => {
+    if (sessionChatPollInFlight || !activeSessionConversation) return;
+    sessionChatPollInFlight = true;
+    refreshSessionChatMessages(true).catch(() => {
+      $('sessionChatStatus').textContent = 'Connection interrupted. Retrying…';
+    }).finally(() => { sessionChatPollInFlight = false; });
+  }, 5000);
+}
 function formatRequestedTime(value) {
   if (!value) return 'To be arranged with the tutor';
   const date = new Date(value);
@@ -4351,6 +4576,7 @@ async function startVideoCall(sessionRequest) {
     $('sessionRequestsStatus').textContent = 'This browser does not support WebRTC video calls.';
     return;
   }
+  closeSessionChat();
   if (activeVideoCall) closeVideoCall();
   $('videoCallTitle').textContent =
     `Call with ${sessionRequest.direction === 'received' ? sessionRequest.learner_name : sessionRequest.tutor_name}`;
@@ -4456,6 +4682,7 @@ async function loadSessionRoom(requestId) {
   if (activeSessionRoomTimer) window.clearInterval(activeSessionRoomTimer);
   activeSessionRoomTimer = null;
   activeSessionRoom = null;
+  activeSessionConversation = null;
   showDashboardPage('sessionRoomView', null);
   $('sessionRoomStatus').textContent = 'Loading session room…';
   $('sessionRoomFocusStatus').classList.add('hide');
@@ -4485,14 +4712,17 @@ async function loadSessionRoom(requestId) {
     $('sessionRoomWhen').textContent += ` · Subject: ${sessionRequest.requested_subject_name}`;
   }
   $('sessionTutorName').textContent = tutor.full_name;
-  $('sessionTutorRate').textContent = tutor.is_free ? 'Free sessions' : `Rate: ${tutor.rate_per_hour} per hour`;
+  $('sessionTutorRate').textContent = tutor.is_free ? 'Free sessions' : `Rate: ${formatTutorRate(tutor.rate_per_hour)}`;
   $('sessionTutorSubjects').textContent = `Subjects: ${tutor.subjects.join(', ') || 'Not listed'}`;
   $('sessionTutorAvatar').src = tutor.has_profile_photo
     ? `/api/tutors/${tutorId}/photo?v=${Date.now()}`
     : '/default-avatar.svg';
   $('sessionTutorProfileLink').href = `/tutors/${tutorId}`;
   $('sessionRoomCall').onclick = () => startVideoCall(sessionRequest);
-  $('sessionRoomMessage').onclick = () => startTutorConversationById(tutorId, $('sessionRoomCallStatus'));
+  $('sessionRoomChatButton').onclick = () => {
+    if ($('sessionChatWidget').classList.contains('hide')) openSessionChat();
+    else closeSessionChat();
+  };
   $('sessionRoomCallStatus').textContent = '';
   $('sessionRoomQuizList').replaceChildren();
   $('sessionRoomQuizStatus').textContent = sessionRequest.direction === 'received'
@@ -4847,7 +5077,10 @@ $('sessionQuizUploadForm').onsubmit = async event => {
 
 async function refreshSessionRequests() {
   $('sessionRequestsStatus').textContent = 'Loading session requests…';
-  const { ok, data } = await api('/session-requests');
+  const [{ ok, data }, { ok: conversationsOk, data: conversationsData }] = await Promise.all([
+    api('/session-requests'),
+    api('/conversations')
+  ]);
   const lists = {
     pending: $('pendingSessionRequestList'),
     accepted: $('acceptedSessionRequestList'),
@@ -4875,6 +5108,11 @@ async function refreshSessionRequests() {
     return;
   }
   $('sessionRequestsStatus').textContent = '';
+  const unreadByPeer = new Map(
+    (conversationsOk && Array.isArray(conversationsData.conversations)
+      ? conversationsData.conversations : [])
+      .map(conversation => [Number(conversation.other_user_id), Number(conversation.unread_count || 0)])
+  );
   const counts = { pending: 0, accepted: 0, past: 0 };
   data.requests.forEach(item => {
     const card = document.createElement('article');
@@ -4899,7 +5137,20 @@ async function refreshSessionRequests() {
     const status = document.createElement('span');
     status.className = `request-status ${item.status}`;
     status.textContent = item.status;
-    header.append(details, status);
+    const statusGroup = document.createElement('div');
+    statusGroup.className = 'request-card-status-group';
+    statusGroup.append(status);
+    const peerId = Number(item.direction === 'received' ? item.learner_id : item.tutor_id);
+    if (item.status === 'accepted' && unreadByPeer.get(peerId) > 0) {
+      const newMessage = document.createElement('span');
+      newMessage.className = 'request-new-message';
+      const indicator = document.createElement('span');
+      indicator.setAttribute('aria-hidden', 'true');
+      indicator.textContent = '●';
+      newMessage.append(indicator, document.createTextNode(' New message'));
+      statusGroup.append(newMessage);
+    }
+    header.append(details, statusGroup);
     card.append(header);
     if (item.note) {
       const note = document.createElement('p');
@@ -4947,16 +5198,12 @@ async function refreshSessionRequests() {
       const room = document.createElement('button');
       room.type = 'button';
       room.className = 'ghost';
-      room.textContent = item.direction === 'sent' ? 'Go to tutor profile' : 'Open session room';
+      room.textContent = 'Open session room';
       room.onclick = () => {
         window.history.pushState({ sessionRoom: true }, '', `/sessions/${item.id}`);
         route();
       };
-      const call = document.createElement('button');
-      call.type = 'button';
-      call.textContent = 'Join video call';
-      call.onclick = () => startVideoCall(item);
-      actions.append(room, call);
+      actions.append(room);
       card.append(actions);
     }
     const group = item.status === 'pending' ? 'pending'
@@ -4993,7 +5240,7 @@ async function showSessionRequests() {
 async function showAcceptedSessions() {
   $('sessionRequestsView').querySelector('h1').textContent = 'Accepted sessions';
   $('sessionRequestsView').querySelector('.request-heading p:last-child').textContent =
-    'Open a session room or join a video call with your tutoring partner.';
+    'Open your session room with your tutoring partner.';
   $('pendingSessionRequestList').parentElement.classList.add('hide');
   $('pastSessionRequestList').parentElement.classList.add('hide');
   const showTutorCalendar = currentProfileData?.role !== 'learner';
@@ -5145,7 +5392,6 @@ function closeAcceptedRequestNotice() {
   $('acceptedRequestDialog').classList.add('hide');
 }
 
-$('inboxBtn').onclick = showInbox;
 $('requestsBtn').onclick = showSessionRequests;
 $('acceptedSessionsBtn').onclick = showAcceptedSessions;
 $('railRequestsBtn').onclick = showSessionRequests;
@@ -5169,53 +5415,57 @@ $('closeLearnerProfile').onclick = closeLearnerProfile;
 $('learnerProfileDialog').onclick = event => {
   if (event.target === $('learnerProfileDialog')) closeLearnerProfile();
 };
-$('conversationSearch').oninput = () => refreshInbox();
-$('messagesBackBtn').onclick = () => {
-  stopMessagePolling();
-  activeConversation = null;
-  showDashboardHome();
-};
-$('backToInbox').onclick = async () => {
-  stopMessagePolling();
-  activeConversation = null;
-  $('messengerGrid').classList.remove('chat-open');
-  $('chatContent').classList.add('hide');
-  $('chatEmpty').classList.remove('hide');
-  animateView($('chatEmpty'));
-  await refreshInbox();
-  startMessagePolling();
-};
-$('messageForm').onsubmit = async event => {
+$('sessionChatClose').onclick = closeSessionChat;
+$('sessionChatHeader').addEventListener('pointerdown', beginSessionChatDrag);
+$('sessionChatAttach').onclick = () => $('sessionChatImageInput').click();
+$('sessionChatImageInput').addEventListener('change', selectSessionChatImage);
+$('sessionChatImageRemove').onclick = clearSessionChatImage;
+$('sessionChatInput').addEventListener('input', updateSessionChatSendButton);
+$('sessionChatInput').addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    $('sessionChatForm').requestSubmit();
+  }
+});
+$('sessionChatForm').onsubmit = async event => {
   event.preventDefault();
-  const content = $('messageInput').value.trim();
-  if (!activeConversation || !content) {
-    $('chatStatus').textContent = 'Enter a message before sending.';
+  const content = $('sessionChatInput').value.trim();
+  const imageFile = $('sessionChatImageInput').files[0];
+  if (!activeSessionConversation || (!content && !imageFile) || sessionChatSending) {
+    if (!content && !imageFile && !sessionChatSending) $('sessionChatStatus').textContent = 'Write a message or choose a picture.';
     return;
   }
-  const conversationId = activeConversation.id;
-  $('chatStatus').textContent = '';
-  $('sendMessageBtn').disabled = true;
-  const { ok, data } = await api(
-    `/conversations/${conversationId}/messages`,
-    { content }
-  );
-  $('sendMessageBtn').disabled = false;
-  if (!activeConversation || activeConversation.id !== conversationId) return;
-  if (!ok) {
-    $('chatStatus').textContent = data.error || 'Could not send message.';
-    return;
+  const conversationId = activeSessionConversation.id;
+  $('sessionChatStatus').textContent = '';
+  sessionChatSending = true;
+  updateSessionChatSendButton();
+  try {
+    const formData = new FormData();
+    formData.append('content', content);
+    if (imageFile) formData.append('image', imageFile);
+    const { ok, data } = await api(`/conversations/${conversationId}/messages`, formData);
+    if (!activeSessionConversation || activeSessionConversation.id !== conversationId) return;
+    if (!ok) {
+      $('sessionChatStatus').textContent = data.error || 'Could not send message.';
+      return;
+    }
+    $('sessionChatInput').value = '';
+    clearSessionChatImage();
+    await refreshSessionChatMessages(true);
+  } catch {
+    $('sessionChatStatus').textContent = 'Could not send message. Check your connection and try again.';
+  } finally {
+    sessionChatSending = false;
+    updateSessionChatSendButton();
   }
-  $('messageInput').value = '';
-  await refreshMessages(true);
 };
-
 function resetAvailabilityForm() {
   editingAvailabilityId = null;
   editingAvailabilitySubjectId = null;
   $('availabilityForm').reset();
   $('tutorSubjectName').required = true;
   $('tutorSubjectName').disabled = false;
-  $('availabilitySave').textContent = 'Save subject and availability';
+  $('availabilitySave').textContent = 'Save';
   $('availabilityCancel').classList.add('hide');
   $('availabilityErr').textContent = '';
 }
@@ -5240,7 +5490,7 @@ function createAvailabilityItem(slot) {
     $('availabilityDay').value = slot.day;
     $('availabilityStart').value = slot.start_time;
     $('availabilityEnd').value = slot.end_time;
-    $('availabilitySave').textContent = 'Save availability';
+    $('availabilitySave').textContent = 'Save';
     $('availabilityCancel').classList.remove('hide');
     $('availabilityErr').textContent = '';
   };
@@ -5353,7 +5603,7 @@ $('tutorSearchForm').onsubmit = async e => {
     subjects.textContent = `Subjects: ${tutor.subjects.join(', ')}`;
     const rate = document.createElement('p');
     rate.className = 'tutor-result-detail';
-    rate.textContent = tutor.is_free ? 'Free sessions' : `Rate: ${tutor.rate_per_hour} per hour`;
+    rate.textContent = tutor.is_free ? 'Free sessions' : `Rate: ${formatTutorRate(tutor.rate_per_hour)}`;
     const profile = document.createElement('button');
     profile.type = 'button';
     profile.className = 'ghost';
@@ -5366,14 +5616,6 @@ $('tutorSearchForm').onsubmit = async e => {
     const actions = document.createElement('div');
     actions.className = 'tutor-result-actions';
     actions.append(profile);
-    if (tutor.id !== currentUserId) {
-      const message = document.createElement('button');
-      message.type = 'button';
-      message.className = 'ghost';
-      message.textContent = 'Message tutor';
-      message.onclick = () => startTutorConversationById(tutor.id, $('tutorSearchStatus'));
-      actions.append(message);
-    }
     card.append(heading, subjects, rate, actions);
     results.append(card);
   });
@@ -5405,10 +5647,10 @@ $('rateForm').onsubmit = async e => {
     currentProfileData.has_rate_configured = true;
     $('rateSummary').textContent = isFree
       ? 'Sessions are free.'
-      : `Rate: ${Number(amount)} per hour.`;
+      : `Rate: ${formatTutorRate(amount)}.`;
     $('profileTutorRate').textContent = isFree
       ? 'Free'
-      : `${Number(amount)} per hour`;
+      : formatTutorRate(amount);
     $('rateErr').textContent = '';
     updateTutorSetupChecklist();
   } else $('rateErr').textContent = data.error || 'Could not save session rate';
@@ -5416,7 +5658,22 @@ $('rateForm').onsubmit = async e => {
 
 $('toReg').onclick = () => swap(true);
 $('toLogin').onclick = () => swap(false);
+$('registerClose').onclick = () => closeRegisterDialog();
+$('registerDialog').onclick = event => {
+  if (event.target === $('registerDialog')) closeRegisterDialog();
+};
 $('lShow').onchange = e => { $('lPass').type = e.target.checked ? 'text' : 'password'; };
+const toggleSignupPassword = (inputId, buttonId) => {
+  const input = $(inputId);
+  const button = $(buttonId);
+  const visible = input.type === 'password';
+  input.type = visible ? 'text' : 'password';
+  button.textContent = visible ? 'Hide' : 'Show';
+  button.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+  button.setAttribute('aria-pressed', String(visible));
+};
+$('rPassShow').onclick = () => toggleSignupPassword('rPass', 'rPassShow');
+$('rPass2Show').onclick = () => toggleSignupPassword('rPass2', 'rPass2Show');
 
 $('loginForm').onsubmit = async e => {
   e.preventDefault();
@@ -5425,20 +5682,21 @@ $('loginForm').onsubmit = async e => {
   $('lErr').textContent = '';
   if (!email || !password) return;
   const { ok, data } = await api('/login', { email, password });
-  if (ok) { $('loginForm').reset(); route(); } else $('lErr').textContent = data.error || 'Login failed';
+  if (ok) { clearLoginCredentials(); route(); } else $('lErr').textContent = data.error || 'Login failed';
 };
 
 $('regForm').onsubmit = async e => {
   e.preventDefault();
   const v = { full_name: $('rName').value.trim(), email: $('rEmail').value.trim(), student_id: $('rSid').value.trim(),
     course: $('rCourse').value.trim(), year_level: $('rYear').value, password: $('rPass').value, role: $('rRole').value };
+  const passwordRules = updatePasswordStrength();
   const errs = {
     rName: !v.full_name && 'Full name is required',
     rEmail: !v.email ? 'Email is required' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email) && 'Enter a valid email',
     rSid: !v.student_id && 'Student ID is required',
     rCourse: !v.course && 'Course is required',
     rYear: !v.year_level && 'Select a year level',
-    rPass: !v.password ? 'Password is required' : v.password.length < 8 && 'At least 8 characters',
+    rPass: !v.password ? 'Password is required' : !Object.values(passwordRules).every(Boolean) && 'Use 8+ characters with an uppercase letter, a number, and a special character.',
     rPass2: v.password !== $('rPass2').value && 'Passwords do not match',
     rRole: !v.role && 'Select a role'
   };
@@ -5446,7 +5704,19 @@ $('regForm').onsubmit = async e => {
   $('rErr').textContent = '';
   if (Object.values(errs).some(Boolean)) return;
   const { ok, data } = await api('/register', v);
-  if (ok) { $('regForm').reset(); swap(false); $('notice').textContent = 'Registered! You can now log in.'; }
+  if (ok) {
+    $('regForm').reset();
+    $('rPass').type = 'password';
+    $('rPass2').type = 'password';
+    $('rPassShow').textContent = 'Show';
+    $('rPass2Show').textContent = 'Show';
+    $('rPassShow').setAttribute('aria-pressed', 'false');
+    $('rPass2Show').setAttribute('aria-pressed', 'false');
+    updatePasswordStrength();
+    swap(false);
+    clearLoginCredentials();
+    $('notice').textContent = 'Registered! You can now log in.';
+  }
   else $('rErr').textContent = data.error || 'Registration failed';
 };
 
@@ -5476,13 +5746,14 @@ async function confirmLogout() {
     button.disabled = false;
     return;
   }
-  stopMessagePolling();
+  stopSessionChatPolling();
   stopDashboardClock();
   stopRealtimeChat();
-  activeConversation = null;
+  activeSessionConversation = null;
   closeLogoutConfirmation(false);
   show('auth');
   swap(false);
+  clearLoginCredentials();
   $('notice').textContent = 'You have been logged out.';
 }
 
@@ -5496,7 +5767,10 @@ $('pushNotificationsToggle').onclick = togglePushNotifications;
 document.querySelectorAll('.soon').forEach(b => b.onclick = () => { $('soonMsg').textContent = '"' + b.textContent + '" arrives in a later sprint.'; });
 
 // Re-check session on back/forward navigation so a logged-out user can't see the dashboard
-window.addEventListener('pageshow', route);
+window.addEventListener('pageshow', () => {
+  clearLoginCredentials();
+  route();
+});
 route();
 </script>
 </body>

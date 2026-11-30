@@ -7,6 +7,7 @@ import math
 import os
 import re
 import sqlite3
+from threading import Thread
 import uuid
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
@@ -84,6 +85,7 @@ PROFILE_PHOTO_TYPES = {
     ),
 }
 MAX_MESSAGE_LENGTH = 2000
+MAX_CHAT_IMAGE_BYTES = 4 * 1024 * 1024
 
 
 def fail(code, msg):
@@ -155,6 +157,35 @@ def get_user_conversation(conn, conversation_id, uid):
     ).fetchone()
 
 
+def send_message_notifications(user_id, message_id):
+    try:
+        send_push_to_user(user_id, "New message", "You have a new C.R.A.I. message.")
+    except Exception:
+        app.logger.warning(
+            "Message %s was saved, but push notification failed",
+            message_id,
+            exc_info=True,
+        )
+    try:
+        send_sms_to_user(user_id, "You have a new C.R.A.I. message.")
+    except Exception:
+        app.logger.warning(
+            "Message %s was saved, but SMS notification failed",
+            message_id,
+            exc_info=True,
+        )
+
+
+def detect_chat_image_mime(image_data):
+    if image_data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if image_data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if len(image_data) >= 12 and image_data[:4] == b"RIFF" and image_data[8:12] == b"WEBP":
+        return "image/webp"
+    return None
+
+
 def get_accepted_session_request(conn, request_id, uid):
     return conn.execute(
         """SELECT id, tutor_id, learner_id
@@ -163,6 +194,51 @@ def get_accepted_session_request(conn, request_id, uid):
              AND (tutor_id = ? OR learner_id = ?)""",
         (request_id, uid, uid),
     ).fetchone()
+
+
+@app.post("/api/session-requests/<int:request_id>/conversation")
+def get_or_create_session_conversation(request_id):
+    uid = session.get("uid")
+    if not uid:
+        return fail(401, "Not authenticated")
+    conn = get_db()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        session_request = get_accepted_session_request(conn, request_id, uid)
+        if not session_request:
+            conn.rollback()
+            return fail(404, "Accepted session not found")
+        other_user_id = (
+            session_request["learner_id"]
+            if session_request["tutor_id"] == uid
+            else session_request["tutor_id"]
+        )
+        user_1_id, user_2_id = sorted((uid, other_user_id))
+        cursor = conn.execute(
+            "INSERT OR IGNORE INTO conversations (user_1_id, user_2_id) VALUES (?, ?)",
+            (user_1_id, user_2_id),
+        )
+        conversation = conn.execute(
+            "SELECT id, created_at FROM conversations WHERE user_1_id = ? AND user_2_id = ?",
+            (user_1_id, user_2_id),
+        ).fetchone()
+        other_user = conn.execute(
+            "SELECT id, full_name, profile_photo FROM users WHERE id = ?",
+            (other_user_id,),
+        ).fetchone()
+        conn.commit()
+        response = jsonify(
+            id=conversation["id"],
+            created_at=conversation["created_at"],
+            other_user_id=other_user["id"],
+            other_user_name=other_user["full_name"],
+            has_profile_photo=other_user["profile_photo"] is not None,
+        )
+        response.status_code = 201 if cursor.rowcount == 1 else 200
+        response.headers["Cache-Control"] = "no-store"
+        return response
+    finally:
+        conn.close()
 
 
 @app.get("/")
@@ -304,8 +380,17 @@ def register():
     email = str(d["email"]).strip().lower()
     if not EMAIL_RE.match(email):
         return fail(400, "Invalid email format")
-    if len(str(d["password"])) < 8:
-        return fail(400, "Password must be at least 8 characters")
+    password = str(d["password"])
+    if (
+        len(password) < 8
+        or not re.search(r"[A-Z]", password)
+        or not re.search(r"[0-9]", password)
+        or not re.search(r"[^A-Za-z0-9\s]", password)
+    ):
+        return fail(
+            400,
+            "Password must be 8+ characters and include an uppercase letter, a number, and a special character",
+        )
     if d["role"] not in ("tutor", "learner"):
         return fail(400, "Invalid role")
     try:
@@ -322,7 +407,7 @@ def register():
             """INSERT INTO users (full_name, email, student_id, course, year_level, password_hash, role)
                VALUES (?, ?, ?, ?, ?, ?, ?)""",
             (str(d["full_name"]).strip(), email, str(d["student_id"]).strip(),
-             str(d["course"]).strip(), year, generate_password_hash(str(d["password"])), d["role"]),
+             str(d["course"]).strip(), year, generate_password_hash(password), d["role"]),
         )
         conn.commit()
     except sqlite3.IntegrityError:
@@ -1504,7 +1589,10 @@ def list_messages(conversation_id):
         return fail(404, "Conversation not found")
     rows = conn.execute(
         """SELECT messages.id, messages.sender_id, users.full_name AS sender_name,
-                  messages.content, messages.sent_at, messages.read_at
+                  CASE WHEN messages.image_mime_type IS NOT NULL AND messages.content = '[Image]'
+                       THEN '' ELSE messages.content END AS content,
+                  messages.image_mime_type IS NOT NULL AS has_image,
+                  messages.sent_at, messages.read_at
            FROM messages JOIN users ON users.id = messages.sender_id
            WHERE messages.conversation_id = ?
            ORDER BY messages.sent_at, messages.id""",
@@ -1516,20 +1604,62 @@ def list_messages(conversation_id):
     return response
 
 
+@app.get("/conversations/<int:conversation_id>/messages/<int:message_id>/image")
+def get_message_image(conversation_id, message_id):
+    uid = session.get("uid")
+    if not uid:
+        return fail(401, "Not authenticated")
+    conn = get_db()
+    if not get_user_conversation(conn, conversation_id, uid):
+        conn.close()
+        return fail(404, "Conversation not found")
+    image = conn.execute(
+        """SELECT image_data, image_mime_type FROM messages
+           WHERE id = ? AND conversation_id = ? AND image_data IS NOT NULL""",
+        (message_id, conversation_id),
+    ).fetchone()
+    conn.close()
+    if not image:
+        return fail(404, "Image not found")
+    response = send_file(io.BytesIO(image["image_data"]), mimetype=image["image_mime_type"])
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
 @app.post("/conversations/<int:conversation_id>/messages")
 def send_message(conversation_id):
     uid = session.get("uid")
     if not uid:
         return fail(401, "Not authenticated")
-    data = request.get_json(silent=True)
-    if not isinstance(data, dict):
-        return fail(400, "Message must be a JSON object")
-    content = data.get("content")
-    if not isinstance(content, str) or not content.strip():
-        return fail(400, "Message cannot be empty")
+    image_file = None
+    if request.is_json:
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return fail(400, "Message must be a JSON object")
+        content = data.get("content", "")
+    else:
+        content = request.form.get("content", "")
+        image_file = request.files.get("image")
+    if not isinstance(content, str):
+        return fail(400, "Message text must be a string")
     content = content.strip()
     if len(content) > MAX_MESSAGE_LENGTH:
         return fail(400, f"Message must be {MAX_MESSAGE_LENGTH} characters or fewer")
+    image_data = None
+    image_mime_type = None
+    if image_file and image_file.filename:
+        image_data = image_file.read(MAX_CHAT_IMAGE_BYTES + 1)
+        if not image_data:
+            return fail(400, "The selected image is empty")
+        if len(image_data) > MAX_CHAT_IMAGE_BYTES:
+            return fail(413, "Images must be 4 MB or smaller")
+        image_mime_type = detect_chat_image_mime(image_data)
+        if not image_mime_type:
+            return fail(400, "Choose a JPEG, PNG, or WebP image")
+    if not content and not image_data:
+        return fail(400, "Write a message or choose an image")
+    stored_content = content or "[Image]"
 
     conn = get_db()
     conversation = get_user_conversation(conn, conversation_id, uid)
@@ -1537,13 +1667,18 @@ def send_message(conversation_id):
         conn.close()
         return fail(404, "Conversation not found")
     cursor = conn.execute(
-        "INSERT INTO messages (conversation_id, sender_id, content) VALUES (?, ?, ?)",
-        (conversation_id, uid, content),
+        """INSERT INTO messages
+           (conversation_id, sender_id, content, image_data, image_mime_type)
+           VALUES (?, ?, ?, ?, ?)""",
+        (conversation_id, uid, stored_content, image_data, image_mime_type),
     )
     conn.commit()
     row = conn.execute(
         """SELECT messages.id, messages.sender_id, users.full_name AS sender_name,
-                  messages.content, messages.sent_at, messages.read_at
+                  CASE WHEN messages.image_mime_type IS NOT NULL AND messages.content = '[Image]'
+                       THEN '' ELSE messages.content END AS content,
+                  messages.image_mime_type IS NOT NULL AS has_image,
+                  messages.sent_at, messages.read_at
            FROM messages JOIN users ON users.id = messages.sender_id
            WHERE messages.id = ?""",
         (cursor.lastrowid,),
@@ -1558,8 +1693,11 @@ def send_message(conversation_id):
         recipient_id,
         {"type": "new_message", "conversation_id": conversation_id},
     )
-    send_push_to_user(recipient_id, "New message", "You have a new C.R.A.I. message.")
-    send_sms_to_user(recipient_id, "You have a new C.R.A.I. message.")
+    Thread(
+        target=send_message_notifications,
+        args=(recipient_id, row["id"]),
+        daemon=True,
+    ).start()
     response = jsonify(message=dict(row))
     response.status_code = 201
     response.headers["Cache-Control"] = "no-store"

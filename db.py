@@ -21,6 +21,13 @@ def init_db():
     conn = get_db()
     with open(os.path.join(BASE, "schema.sql"), encoding="utf-8") as f:
         conn.executescript(f.read())
+    message_columns = {
+        row["name"] for row in conn.execute("PRAGMA table_info(messages)").fetchall()
+    }
+    if "image_data" not in message_columns:
+        conn.execute("ALTER TABLE messages ADD COLUMN image_data BLOB")
+    if "image_mime_type" not in message_columns:
+        conn.execute("ALTER TABLE messages ADD COLUMN image_mime_type TEXT")
     session_request_columns = {
         row["name"]: row for row in conn.execute("PRAGMA table_info(session_requests)").fetchall()
     }
