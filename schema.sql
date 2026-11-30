@@ -85,6 +85,31 @@ CREATE INDEX IF NOT EXISTS idx_session_requests_tutor_status
   ON session_requests (tutor_id, status, created_at);
 CREATE INDEX IF NOT EXISTS idx_session_requests_learner_status
   ON session_requests (learner_id, status, created_at);
+CREATE TABLE IF NOT EXISTS tutor_evaluations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_request_id INTEGER NOT NULL UNIQUE REFERENCES session_requests(id) ON DELETE CASCADE,
+  tutor_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  learner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_tutor_evaluations_tutor
+  ON tutor_evaluations (tutor_id, created_at);
+CREATE TABLE IF NOT EXISTS tutor_evaluation_responses (
+  evaluation_id INTEGER NOT NULL REFERENCES tutor_evaluations(id) ON DELETE CASCADE,
+  category_key TEXT NOT NULL,
+  question_key TEXT NOT NULL,
+  rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  PRIMARY KEY (evaluation_id, question_key)
+);
+CREATE TABLE IF NOT EXISTS call_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_request_id INTEGER NOT NULL REFERENCES session_requests(id) ON DELETE CASCADE,
+  sender_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  content TEXT NOT NULL CHECK (length(trim(content)) > 0),
+  sent_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%f', 'now'))
+);
+CREATE INDEX IF NOT EXISTS idx_call_messages_session_sent
+  ON call_messages (session_request_id, sent_at, id);
 CREATE TABLE IF NOT EXISTS learning_resources (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   tutor_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

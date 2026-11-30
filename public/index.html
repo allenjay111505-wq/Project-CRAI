@@ -423,8 +423,12 @@ input[type="checkbox"]{width:18px;min-height:18px;accent-color:var(--blue)}
 .chat-topbar .back-to-inbox{display:none}
 .message-thread{display:flex;min-height:250px;max-height:55vh;flex:1;flex-direction:column;gap:14px;overflow-y:auto;padding:24px clamp(16px,4vw,36px);background-image:radial-gradient(#dce5f0 0.75px,transparent 0.75px);background-size:20px 20px}
 .message-bubble{max-width:min(78%,560px);padding:10px 14px;border:1px solid #e2e9f2;border-radius:5px 18px 18px 18px;background:white;box-shadow:0 4px 12px rgba(16,45,86,.045);overflow-wrap:anywhere}
+.message-bubble:not(.own){align-self:flex-start}
+.message-bubble[role="button"]{cursor:pointer}
+.message-bubble[role="button"]:focus-visible{outline:3px solid rgba(227,179,65,.8);outline-offset:2px}
 .message-bubble.own{align-self:flex-end;border-color:#244f83;border-radius:18px 5px 18px 18px;color:white;background:linear-gradient(140deg,#285f9e,var(--blue));box-shadow:0 7px 16px rgba(29,79,145,.17)}
-.message-meta{display:flex;justify-content:space-between;gap:16px;margin-bottom:5px;color:var(--muted);font-size:.74rem}
+.message-meta{display:none;justify-content:flex-end;gap:16px;margin:7px 0 0;color:var(--muted);font-size:.7rem}
+.message-bubble.show-time .message-meta{display:flex}
 .message-bubble.own .message-meta{color:rgba(255,255,255,.76)}
 .message-content{margin:0;white-space:pre-wrap;line-height:1.5}
 .chat-composer-wrap{padding:14px 20px 16px;border-top:1px solid var(--line);background:white}
@@ -471,6 +475,7 @@ input[type="checkbox"]{width:18px;min-height:18px;accent-color:var(--blue)}
 .session-chat-status:not(:empty){padding-top:8px}
 .session-chat-thread{display:flex;min-height:0;flex:1;flex-direction:column;gap:10px;overflow-y:auto;padding:16px 13px;background:radial-gradient(ellipse at top,#f4f8fe,transparent 70%),var(--paper)}
 .session-chat-thread .message-bubble{max-width:84%;padding:9px 12px;border-radius:5px 15px 15px 15px;background:#f0f3f8;box-shadow:none}
+.session-chat-thread .message-bubble:not(.own){align-self:flex-start}
 .session-chat-thread .message-bubble.own{border-color:#244f83;border-radius:15px 5px 15px 15px;color:#fff;background:linear-gradient(140deg,#285f9e,var(--blue))}
 .session-chat-thread .message-meta{font-size:.65rem}
 .session-chat-thread .message-content{font-size:.85rem}
@@ -493,6 +498,8 @@ input[type="checkbox"]{width:18px;min-height:18px;accent-color:var(--blue)}
 :root[data-theme="dark"] .request-new-message,:root[data-theme="night"] .request-new-message{border-color:#365b45;color:#bde8ca;background:#1b3428}
 :root[data-theme="dark"] .session-chat-header,:root[data-theme="night"] .session-chat-header{background:linear-gradient(125deg,var(--paper),var(--canvas))}
 :root[data-theme="dark"] .session-chat-thread,:root[data-theme="night"] .session-chat-thread{background:radial-gradient(ellipse at top,#1c2c43,transparent 70%),var(--paper)}
+:root[data-theme="dark"] .video-call-chat-header,:root[data-theme="night"] .video-call-chat-header{background:linear-gradient(125deg,var(--paper),var(--canvas))}
+:root[data-theme="dark"] .video-call-chat-thread,:root[data-theme="night"] .video-call-chat-thread{background:radial-gradient(ellipse at top,#1c2c43,transparent 70%),var(--paper)}
 :root[data-theme="dark"] .session-chat-image-preview,:root[data-theme="night"] .session-chat-image-preview{background:var(--canvas);border-color:var(--line)}
 :root[data-theme="dark"] .session-chat-attach,:root[data-theme="night"] .session-chat-attach{background:var(--canvas);border-color:var(--line)}
 @media(max-width:560px){.session-chat-popup{right:auto;bottom:auto;width:calc(100vw - 20px)}.session-chat-window{height:min(76dvh,620px);min-height:300px;border-radius:17px}}
@@ -614,15 +621,52 @@ input[type="checkbox"]{width:18px;min-height:18px;accent-color:var(--blue)}
 .session-quiz-shared-result{padding:12px 14px;border:1px solid #b9dfc8;border-radius:12px;color:#23643e;background:#effaf3}
 .quiz-focus-notice{padding:13px;border:1px solid #e9d79e;border-radius:12px;background:#fffaf0;color:#59420d}
 .video-call-dialog{width:min(980px,100%);padding:clamp(18px,3vw,30px);border:1px solid #e4e9f1;border-radius:20px;background:#fff;box-shadow:0 24px 70px rgba(8,27,51,.24)}
-.video-call-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
-.video-call-grid video{width:100%;min-height:180px;max-height:55vh;border-radius:14px;background:#101b2a;object-fit:cover}
+.video-call-workspace{display:grid;grid-template-columns:minmax(0,1fr);flex:1;min-height:0}
+.video-call-stage{min-width:0;min-height:0}
+.video-call-grid{display:grid;width:100%;height:100%;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+.video-call-tile{position:relative;min-width:0;min-height:0;overflow:hidden;border-radius:16px;background:#101b2a}
+.video-call-grid video{display:block;width:100%;height:100%;min-height:0;max-height:none;border-radius:inherit;background:#101b2a;object-fit:cover}
+.video-participant-label{position:absolute;right:12px;bottom:12px;left:12px;display:flex;width:max-content;max-width:calc(100% - 24px);align-items:center;gap:8px;overflow:hidden;padding:8px 12px;border:1px solid rgba(255,255,255,.22);border-radius:12px;color:#fff;background:rgba(11,24,41,.76);box-shadow:0 5px 18px rgba(0,0,0,.2);backdrop-filter:blur(10px);font-size:.8rem;font-weight:750;text-overflow:ellipsis;white-space:nowrap}
+.video-participant-label::before{width:7px;height:7px;flex:none;border-radius:50%;background:#69dfa0;content:""}
+.video-call-chat-panel{display:flex;width:100%;height:min(530px,calc(100dvh - 180px));min-height:280px;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.86);border-radius:20px;background:var(--paper);box-shadow:0 22px 65px rgba(8,27,51,.26)}
+.video-call-chat-header{display:flex;flex:none;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;border-bottom:1px solid var(--line);background:linear-gradient(130deg,#fff,#f3f7fe)}
+.video-call-chat-header h3{margin:0;color:var(--navy);font-size:1rem}
+.video-call-chat-header p{margin:3px 0 0;color:var(--muted);font-size:.75rem}
+.video-call-chat-status{flex:none;min-height:0;margin:0;padding:0 13px;color:var(--error);font-size:.75rem}
+.video-call-chat-status:not(:empty){padding-top:9px}
+.video-call-chat-thread{display:flex;min-height:0;flex:1;flex-direction:column;gap:9px;overflow-y:auto;padding:14px 12px;background:radial-gradient(ellipse at top,#f4f8fe,transparent 72%),var(--paper)}
+.video-call-chat-thread .message-bubble{max-width:92%;padding:9px 11px;border-radius:5px 14px 14px 14px;background:#f0f3f8;box-shadow:none}
+.video-call-chat-thread .message-bubble:not(.own){align-self:flex-start}
+.video-call-chat-thread .message-bubble.own{border-color:#244f83;border-radius:14px 5px 14px 14px;color:#fff;background:linear-gradient(140deg,#285f9e,var(--blue))}
+.video-call-chat-thread .message-meta{font-size:.64rem}
+.video-call-chat-thread .message-content{font-size:.84rem}
+.video-call-chat-thread .messenger-empty{margin:auto;color:var(--muted);font-size:.82rem}
+.video-call-chat-compose{display:flex;flex:none;align-items:flex-end;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--paper)}
+.video-call-chat-compose textarea{min-width:0;min-height:42px;max-height:100px;flex:1;padding:10px 12px;border-radius:13px;background:var(--canvas);resize:none}
+.video-call-chat-compose button{min-height:42px;padding:8px 13px;border-radius:12px}
+.video-call-chat-drawer{position:relative;z-index:6;width:max-content;margin-left:auto;align-self:center;pointer-events:auto}
+.video-call-chat-drawer>summary{display:flex;min-height:50px;align-items:center;gap:9px;padding:9px 15px;border:1px solid rgba(255,255,255,.78);border-radius:16px;color:#fff;background:linear-gradient(135deg,#153b69,#1d5796);box-shadow:0 12px 32px rgba(10,35,66,.27);cursor:pointer;list-style:none;pointer-events:auto;user-select:none;transition:transform .16s ease,box-shadow .16s ease}
+.video-call-chat-drawer>summary::-webkit-details-marker{display:none}
+.video-call-chat-drawer>summary:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(10,35,66,.33)}
+.video-call-chat-drawer>summary:focus-visible{outline:3px solid rgba(227,179,65,.9);outline-offset:3px}
+.video-call-chat-drawer>summary svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+.video-call-chat-drawer>summary .video-call-chat-launch-title{font-size:.88rem;font-weight:800}
+.video-call-chat-drawer>summary .video-call-chat-launch-state{display:grid;width:8px;height:8px;margin-left:2px;border-radius:50%;background:#62d596;box-shadow:0 0 0 4px rgba(98,213,150,.14)}
+.video-call-chat-drawer[open]>summary{border-radius:16px 16px 12px 12px;background:linear-gradient(135deg,#102d56,#1b4f89)}
+.video-call-chat-drawer .chat-open-label{display:none}
+.video-call-chat-drawer[open] .chat-open-label{display:inline}
+.video-call-chat-drawer[open] .chat-closed-label{display:none}
+.video-call-chat-panel{position:absolute;right:0;bottom:calc(100% + 12px);width:min(370px,calc(100vw - 28px));pointer-events:auto}
+#videoCallDialog.session-call-dock .video-call-chat-drawer{display:none}
 #videoCallDialog:not(.session-call-dock){z-index:70;display:grid;place-items:stretch;overflow:hidden;padding:0;background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none}
-#videoCallDialog:not(.session-call-dock) .video-call-dialog{display:flex;width:100%;max-width:none;height:100%;min-height:0;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));border:0;border-radius:0;background:var(--paper);box-shadow:none}
+#videoCallDialog:not(.session-call-dock) .video-call-dialog{position:relative;display:flex;width:100%;max-width:none;height:100%;min-height:0;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));border:0;border-radius:0;background:var(--paper);box-shadow:none}
 #videoCallDialog:not(.session-call-dock) .quiz-dialog-header{flex:none;align-items:center}
 #videoCallDialog:not(.session-call-dock) #videoCallStatus,#videoCallDialog:not(.session-call-dock) .quiz-focus-notice{flex:none}
-#videoCallDialog:not(.session-call-dock) .video-call-grid{min-height:0;flex:1;grid-template-rows:minmax(0,1fr);margin:16px 0}
-#videoCallDialog:not(.session-call-dock) .video-call-grid video{height:100%;min-height:0;max-height:none;border-radius:16px}
 #videoCallDialog:not(.session-call-dock) .quiz-dialog-actions{flex:none;justify-content:center;margin-top:0;padding-top:14px;border-top:1px solid var(--line)}
+#videoCallDialog.session-call-dock .video-call-workspace{display:block;flex:none}
+#videoCallDialog.session-call-dock .video-call-stage{height:auto}
+#videoCallDialog.session-call-dock .video-call-grid{height:auto;gap:6px;margin:7px 0}
+#videoCallDialog.session-call-dock .video-call-grid video{height:100px;min-height:86px;max-height:120px;border-radius:9px}
 .session-quiz-overlay{z-index:40;padding-right:min(360px,25vw)}
 #videoCallDialog.session-call-dock{z-index:55;inset:auto 16px 16px auto;display:block;overflow:visible;padding:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
 #videoCallDialog.session-call-dock .video-call-dialog{width:330px;padding:11px;border-radius:16px;pointer-events:auto}
@@ -633,6 +677,9 @@ input[type="checkbox"]{width:18px;min-height:18px;accent-color:var(--blue)}
 #videoCallDialog.session-call-dock #videoCallMinimize,#videoCallDialog.session-call-dock #videoCallClose{min-height:28px;padding:4px 7px;font-size:.64rem}
 #videoCallDialog.session-call-dock .video-call-grid{gap:6px;margin:7px 0}
 #videoCallDialog.session-call-dock .video-call-grid video{min-height:86px;max-height:120px;border-radius:9px}
+#videoCallDialog.session-call-dock .video-call-tile{border-radius:9px}
+#videoCallDialog.session-call-dock .video-participant-label{right:5px;bottom:5px;left:5px;gap:4px;max-width:calc(100% - 10px);padding:4px 6px;border-radius:8px;font-size:.55rem}
+#videoCallDialog.session-call-dock .video-participant-label::before{width:5px;height:5px}
 #videoCallDialog.session-call-dock .quiz-dialog-actions{gap:5px;margin-top:7px}
 #videoCallDialog.session-call-dock .quiz-dialog-actions button{min-height:32px;padding:5px 8px;font-size:.7rem}
 .profile-list li{padding:10px 0;border-bottom:1px solid var(--line)}
@@ -698,6 +745,52 @@ input[type="checkbox"]{width:18px;min-height:18px;accent-color:var(--blue)}
 .public-tutor-profile-table .profile-list{display:flex;gap:8px;flex-wrap:wrap}
 .public-tutor-profile-table .profile-list li{padding:7px 11px;border:1px solid #e1eaf5;border-radius:99px;background:#f6f9fd;font-size:.9rem}
 .public-tutor-contact-actions{display:flex;gap:10px;flex-wrap:wrap}
+.tutor-effectiveness-card{position:relative;overflow:hidden;padding:22px;border:1px solid #dce7f5;border-radius:20px;background:radial-gradient(circle at 100% 0,rgba(74,133,206,.13),transparent 38%),linear-gradient(145deg,#fff,#f6f9ff)}
+.tutor-effectiveness-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.tutor-effectiveness-heading h2{margin:0;color:var(--navy);font-size:1.15rem}
+.tutor-effectiveness-heading p{margin:5px 0 0;color:var(--muted);font-size:.86rem}
+.effectiveness-pill{flex:none;padding:7px 11px;border:1px solid #bce5cd;border-radius:99px;color:#237046;background:#effaf3;font-size:.72rem;font-weight:850;letter-spacing:.04em}
+.effectiveness-overview{display:flex;align-items:baseline;gap:10px;margin:18px 0 20px}
+.effectiveness-score{color:#16854c;font-size:clamp(2.2rem,6vw,3.5rem);font-weight:900;letter-spacing:-.06em;line-height:1}
+.effectiveness-score-caption{color:var(--muted);font-size:.86rem;font-weight:650}
+.effectiveness-count{margin-left:auto;color:var(--muted);font-size:.8rem}
+.effectiveness-breakdown{display:grid;gap:12px;padding-top:16px;border-top:1px solid #e3eaf4}
+.effectiveness-category{display:grid;gap:6px}
+.effectiveness-category-heading{display:flex;justify-content:space-between;gap:12px;color:var(--ink);font-size:.82rem;font-weight:750}
+.effectiveness-category-heading strong{color:#285b99;white-space:nowrap}
+.effectiveness-track{height:8px;overflow:hidden;border-radius:99px;background:#e8edf4}
+.effectiveness-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#38b779,#188c51);transition:width .35s ease}
+.effectiveness-empty{margin:16px 0 0;padding:14px;border:1px dashed #cad8e9;border-radius:13px;color:var(--muted);background:rgba(255,255,255,.65);font-size:.88rem}
+.session-room-participant-column{display:grid;align-content:start;gap:16px;min-width:0}
+.session-room-participant-column>.card{margin:0}
+.session-evaluation-card{position:relative;overflow:hidden;padding:18px;border:1px solid #dce7f5;border-radius:18px;background:radial-gradient(circle at 100% 0,rgba(236,189,74,.12),transparent 42%),linear-gradient(150deg,#fff,#f7faff)}
+.session-evaluation-card .evaluation-kicker{margin:0 0 7px;color:#285b99;font-size:.66rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.session-evaluation-card h2{margin:0;color:var(--navy);font-size:1.03rem}
+.session-evaluation-card p{margin:7px 0 13px;color:var(--muted);font-size:.84rem;line-height:1.5}
+.session-evaluation-card button{width:100%;min-height:42px}
+.session-evaluation-status{margin:9px 0 0!important;font-size:.78rem!important}
+.evaluation-dialog{width:min(850px,100%);max-height:min(92vh,1000px);overflow:hidden;padding:0;border:1px solid rgba(255,255,255,.7);border-radius:24px;background:var(--paper);box-shadow:0 28px 90px rgba(3,14,30,.35)}
+.evaluation-dialog-header{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:24px 26px 18px;border-bottom:1px solid var(--line);background:linear-gradient(130deg,var(--paper),var(--canvas))}
+.evaluation-dialog-header h1{margin:0;color:var(--navy);font-size:clamp(1.45rem,4vw,2rem)}
+.evaluation-dialog-header p:last-child{margin:6px 0 0;color:var(--muted);font-size:.9rem}
+.evaluation-dialog-scroll{max-height:calc(92vh - 168px);overflow:auto;padding:18px 26px 24px}
+.evaluation-scale{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+.evaluation-scale span{padding:6px 9px;border:1px solid #e0e8f2;border-radius:99px;color:#50637b;background:var(--canvas);font-size:.72rem}
+.evaluation-category-section{margin:0 0 14px;padding:16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,var(--paper),var(--canvas))}
+.evaluation-category-heading{display:flex;align-items:flex-start;gap:11px;margin-bottom:12px}
+.evaluation-category-number{display:grid;width:30px;height:30px;flex:none;place-items:center;border-radius:10px;color:#fff;background:linear-gradient(145deg,#2863a6,#163f70);font-size:.78rem;font-weight:900}
+.evaluation-category-heading h3{margin:0;color:var(--navy);font-size:.98rem}
+.evaluation-category-heading p{margin:3px 0 0;color:var(--muted);font-size:.78rem}
+.evaluation-question{margin:0;padding:12px 0;border:0;border-top:1px solid var(--line)}
+.evaluation-question legend{width:100%;margin:0 0 9px;color:var(--ink);font-size:.84rem;font-weight:700;line-height:1.45}
+.evaluation-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.evaluation-option{display:flex;min-height:38px;align-items:center;justify-content:center;gap:6px;margin:0;padding:6px;border:1px solid #dce5f0;border-radius:10px;color:#42556d;background:var(--paper);cursor:pointer;font-size:.8rem;font-weight:800;transition:border-color .15s ease,background .15s ease,transform .15s ease}
+.evaluation-option:hover{transform:translateY(-1px);border-color:#9db7d6}
+.evaluation-option input{width:15px;min-height:0;height:15px;margin:0;accent-color:#1d4f91}
+.evaluation-option:has(input:checked){border-color:#4a84bd;color:#174879;background:#eaf3ff;box-shadow:0 0 0 2px rgba(29,79,145,.08)}
+.evaluation-dialog-footer{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 26px;border-top:1px solid var(--line);background:var(--paper)}
+.evaluation-dialog-footer p{margin:0;color:var(--error);font-size:.82rem}
+.evaluation-dialog-actions{display:flex;gap:8px}
 .full-tutor-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:20px}
 .full-tutor-heading h1{margin:0 0 6px;color:var(--navy)}
 .full-tutor-heading p:last-child{margin:0;color:var(--muted)}
@@ -851,6 +944,15 @@ body.modal-open{overflow:hidden}
   .notification-settings-status{text-align:left}
   .public-profile-overlay{align-items:start;padding:12px}
   .public-profile-modal{max-height:calc(100vh - 24px);padding:18px;border-radius:18px}
+  .evaluation-dialog{max-height:calc(100dvh - 20px);border-radius:18px}
+  .evaluation-dialog-header{padding:18px 16px 14px}
+  .evaluation-dialog-scroll{max-height:calc(100dvh - 164px);padding:13px 14px 18px}
+  .evaluation-dialog-footer{align-items:stretch;flex-direction:column;padding:11px 14px}
+  .evaluation-dialog-actions button{flex:1}
+  .tutor-effectiveness-card{padding:17px}
+  .tutor-effectiveness-heading{gap:8px}
+  .effectiveness-pill{padding:6px 8px;font-size:.62rem}
+  .session-evaluation-card{padding:16px}
   .public-tutor-profile-table th,.public-tutor-profile-table td{padding:10px 6px}
   .public-tutor-profile-table th{width:115px}
   .profile-photo-overlay{align-items:center;padding:12px}
@@ -869,8 +971,16 @@ body.modal-open{overflow:hidden}
   #videoCallDialog:not(.session-call-dock) .quiz-dialog-header>div{min-width:0;flex:1}
   #videoCallDialog:not(.session-call-dock) #videoCallMinimize{padding:8px;font-size:.78rem}
   #videoCallDialog:not(.session-call-dock) #videoCallClose{padding:8px}
-  #videoCallDialog:not(.session-call-dock) .video-call-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+  #videoCallDialog:not(.session-call-dock) .quiz-focus-notice{display:none}
+  #videoCallDialog:not(.session-call-dock) .video-call-workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:10px}
+  #videoCallDialog:not(.session-call-dock) .video-call-stage{min-height:0}
+  #videoCallDialog:not(.session-call-dock) .video-call-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:8px}
   #videoCallDialog:not(.session-call-dock) .video-call-grid video{border-radius:12px}
+#videoCallDialog:not(.session-call-dock) .video-call-chat-drawer{margin-left:auto}
+  #videoCallDialog:not(.session-call-dock) .video-call-chat-panel{width:min(370px,calc(100vw - 24px));height:min(480px,calc(100dvh - 180px));min-height:260px}
+  #videoCallDialog:not(.session-call-dock) .video-call-chat-header{padding:11px 13px}
+  #videoCallDialog:not(.session-call-dock) .video-call-chat-thread{padding:10px}
+  #videoCallDialog:not(.session-call-dock) .video-call-chat-compose{padding:8px}
   #videoCallDialog:not(.session-call-dock) .quiz-dialog-actions{gap:7px;padding-top:10px}
   #videoCallDialog:not(.session-call-dock) .quiz-dialog-actions button{flex:1;min-width:0;padding:8px;font-size:.78rem}
   .full-tutor-heading{align-items:flex-start;flex-direction:column}
@@ -975,6 +1085,11 @@ body.modal-open{overflow:hidden}
 :root[data-theme="dark"] .profile-photo-modal,:root[data-theme="night"] .profile-photo-modal,
 :root[data-theme="dark"] .learner-profile-modal,:root[data-theme="night"] .learner-profile-modal,
 :root[data-theme="dark"] .learner-profile-details div,:root[data-theme="night"] .learner-profile-details div,
+:root[data-theme="dark"] .tutor-effectiveness-card,:root[data-theme="night"] .tutor-effectiveness-card,
+:root[data-theme="dark"] .session-evaluation-card,:root[data-theme="night"] .session-evaluation-card,
+:root[data-theme="dark"] .evaluation-dialog,:root[data-theme="night"] .evaluation-dialog,
+:root[data-theme="dark"] .evaluation-category-section,:root[data-theme="night"] .evaluation-category-section,
+:root[data-theme="dark"] .evaluation-option,:root[data-theme="night"] .evaluation-option,
 :root[data-theme="dark"] .full-tutor-hero,:root[data-theme="night"] .full-tutor-hero,
 :root[data-theme="dark"] .full-tutor-material-subject,:root[data-theme="night"] .full-tutor-material-subject,
 :root[data-theme="dark"] .full-tutor-material,:root[data-theme="night"] .full-tutor-material,
@@ -1443,6 +1558,13 @@ body.modal-open{overflow:hidden}
             <p id="fullTutorRate" class="sub"></p>
           </section>
         </div>
+        <section class="tutor-effectiveness-card" aria-labelledby="fullTutorEffectivenessTitle">
+          <div class="tutor-effectiveness-heading">
+            <div><h2 id="fullTutorEffectivenessTitle">Tutor effectiveness</h2><p>Average learner ratings converted from the 1–5 scale; only aggregate results are shown.</p></div>
+            <span id="fullTutorEffectivenessBadge" class="effectiveness-pill">Awaiting feedback</span>
+          </div>
+          <div id="fullTutorEffectiveness"></div>
+        </section>
         <section aria-labelledby="fullTutorMaterialsTitle">
           <div class="full-tutor-materials-heading">
             <div><h2 id="fullTutorMaterialsTitle">Learning materials</h2><p>Browse resources this tutor has shared before your session.</p></div>
@@ -1509,13 +1631,21 @@ body.modal-open{overflow:hidden}
       </div>
       <p id="sessionRoomStatus" class="toast" role="status" aria-live="polite"></p>
       <div class="profile-overview">
-        <section class="card dashboard-page-card profile-summary-card">
-          <img id="sessionTutorAvatar" class="profile-avatar" src="/default-avatar.svg" alt="Tutor profile picture">
-          <h2 id="sessionTutorName"></h2>
-          <p id="sessionTutorRate"></p>
-          <p id="sessionTutorSubjects"></p>
-          <a id="sessionTutorProfileLink" class="session-room-profile-link" href="#">View tutor profile</a>
-        </section>
+        <div class="session-room-participant-column">
+          <section class="card dashboard-page-card profile-summary-card">
+            <img id="sessionTutorAvatar" class="profile-avatar" src="/default-avatar.svg" alt="Participant profile picture">
+            <h2 id="sessionTutorName"></h2>
+            <p id="sessionParticipantRole"></p>
+            <a id="sessionTutorProfileLink" class="session-room-profile-link" href="#">View profile</a>
+          </section>
+          <section id="sessionEvaluationCard" class="session-evaluation-card hide" aria-labelledby="sessionEvaluationCardTitle">
+            <p class="evaluation-kicker">Your feedback</p>
+            <h2 id="sessionEvaluationCardTitle">How was your tutoring session?</h2>
+            <p id="sessionEvaluationDescription">Your feedback helps learners choose tutors and helps tutors improve.</p>
+            <button id="openSessionEvaluation" type="button">Evaluate tutor</button>
+            <p id="sessionEvaluationStatus" class="session-evaluation-status" role="status" aria-live="polite"></p>
+          </section>
+        </div>
         <div class="public-tutor-details">
           <section class="card dashboard-page-card">
             <div class="session-room-heading"><h2>Meet here</h2><span class="session-room-studio-badge">TEACHING STUDIO</span></div>
@@ -1749,6 +1879,35 @@ body.modal-open{overflow:hidden}
   </section>
 </div>
 
+<!-- POST-SESSION TUTOR EVALUATION -->
+<div id="sessionEvaluationDialog" class="public-profile-overlay hide" role="presentation">
+  <section class="evaluation-dialog" role="dialog" aria-modal="true" aria-labelledby="sessionEvaluationTitle">
+    <header class="evaluation-dialog-header">
+      <div>
+        <p class="messages-kicker">C.R.A.I. Â· Session reflection</p>
+        <h1 id="sessionEvaluationTitle">Evaluate your tutor</h1>
+        <p>Your honest feedback helps improve peer tutoring at C.R.A.I.</p>
+      </div>
+      <button id="closeSessionEvaluation" class="ghost public-profile-close" type="button" aria-label="Close evaluation">×</button>
+    </header>
+    <div class="evaluation-dialog-scroll">
+      <div class="evaluation-scale" aria-label="Rating scale">
+        <span>5 · Strongly agree</span><span>4 · Agree</span><span>3 · Neutral</span><span>2 · Disagree</span><span>1 · Strongly disagree</span>
+      </div>
+      <form id="sessionEvaluationForm">
+        <div id="sessionEvaluationQuestions"></div>
+      </form>
+    </div>
+    <footer class="evaluation-dialog-footer">
+      <p id="sessionEvaluationFormStatus" role="status" aria-live="polite"></p>
+      <div class="evaluation-dialog-actions">
+        <button id="cancelSessionEvaluation" class="ghost" type="button">Cancel</button>
+        <button id="submitSessionEvaluation" type="submit" form="sessionEvaluationForm">Submit evaluation</button>
+      </div>
+    </footer>
+  </section>
+</div>
+
 <!-- QUIZ DIALOG -->
 <div id="quizDialog" class="public-profile-overlay hide" role="presentation">
   <section class="quiz-dialog" role="dialog" aria-modal="true" aria-labelledby="quizDialogTitle">
@@ -1777,14 +1936,43 @@ body.modal-open{overflow:hidden}
     </header>
     <p id="videoCallStatus" class="resource-status" role="status" aria-live="polite"></p>
     <p class="quiz-focus-notice">Your browser will ask for camera and microphone permission. Use the controls to mute, disable video, or leave. Calls are not recorded. Media is exchanged peer-to-peer; restrictive networks may need a configured TURN server, so a connection is not guaranteed on every network.</p>
-    <div class="video-call-grid">
-      <video id="localCallVideo" autoplay playsinline muted aria-label="Your camera video"></video>
-      <video id="remoteCallVideo" autoplay playsinline aria-label="Other participant video"></video>
+    <div class="video-call-workspace">
+      <div class="video-call-stage">
+        <div class="video-call-grid">
+          <div class="video-call-tile">
+            <video id="localCallVideo" autoplay playsinline muted aria-label="Your camera video"></video>
+            <span id="localCallParticipant" class="video-participant-label">You</span>
+          </div>
+          <div class="video-call-tile">
+            <video id="remoteCallVideo" autoplay playsinline aria-label="Other participant video"></video>
+            <span id="remoteCallParticipant" class="video-participant-label">Other participant</span>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="quiz-dialog-actions">
       <button id="callMuteButton" class="ghost" type="button">Mute microphone</button>
       <button id="callVideoButton" class="ghost" type="button">Disable video</button>
       <button id="leaveCallButton" type="button">Leave call</button>
+    <details id="videoCallChatDrawer" class="video-call-chat-drawer">
+      <summary aria-label="Open video call chat">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.3 11.6a8.3 8.3 0 0 1-8.5 8.1 9 9 0 0 1-3.7-.8L4 20l1.1-3.4a7.8 7.8 0 0 1-2-5c0-4.5 3.9-8.1 8.7-8.1s8.5 3.6 8.5 8.1Z"/><path d="M8 11.7h.01M12 11.7h.01M16 11.7h.01"/></svg>
+        <span class="video-call-chat-launch-title chat-closed-label">Chat</span>
+        <span class="video-call-chat-launch-title chat-open-label">Close chat</span>
+        <span class="video-call-chat-launch-state" aria-hidden="true"></span>
+      </summary>
+      <aside class="video-call-chat-panel" aria-label="Video call chat">
+        <header class="video-call-chat-header">
+          <div><h3>Messages</h3><p>Chat while you meet</p></div>
+        </header>
+        <p id="videoCallChatStatus" class="video-call-chat-status" role="status" aria-live="polite"></p>
+        <div id="videoCallChatThread" class="video-call-chat-thread" role="log" aria-live="polite" aria-relevant="additions text"></div>
+        <form id="videoCallChatForm" class="video-call-chat-compose" autocomplete="off">
+          <textarea id="videoCallChatInput" rows="1" maxlength="2000" placeholder="Write a message…" aria-label="Write a video call message" autocomplete="off" spellcheck="false"></textarea>
+          <button id="videoCallChatSend" type="submit" disabled>Send</button>
+        </form>
+      </aside>
+    </details>
     </div>
   </section>
 </div>
@@ -1830,6 +2018,13 @@ body.modal-open{overflow:hidden}
               <p id="sessionRequestActionStatus" class="toast" role="status"></p>
               <a id="sessionRequestLogin" class="hide" href="/">Log in, then return to this profile to request a session</a>
             </div>
+          </section>
+          <section class="tutor-effectiveness-card" aria-labelledby="publicTutorEffectivenessTitle">
+            <div class="tutor-effectiveness-heading">
+              <div><h2 id="publicTutorEffectivenessTitle">Tutor effectiveness</h2><p>Average learner ratings converted from the 1–5 scale; only aggregate results are shown.</p></div>
+              <span id="publicTutorEffectivenessBadge" class="effectiveness-pill">Awaiting feedback</span>
+            </div>
+            <div id="publicTutorEffectiveness"></div>
           </section>
         </div>
 
@@ -2059,12 +2254,18 @@ let currentTutorAvailability = [];
 let currentTutorResources = [];
 let tutorResourceFilterSubjectId = null;
 let activeQuizAttemptId = null;
+let activeSessionEvaluationRequestId = null;
+let activeSessionEvaluation = null;
+let sessionEvaluationSubmitting = false;
 let activeQuizMonitorConsent = false;
 let activeQuizFocusHandlers = null;
 let activeSessionQuizRunId = null;
 let sessionQuizInProgress = false;
 let sessionQuizReadyPreferences = {};
 let activeVideoCall = null;
+let videoCallChatPollTimer = null;
+let videoCallChatPollInFlight = false;
+let videoCallChatSending = false;
 let sessionChatPollTimer = null;
 let sessionChatPollInFlight = false;
 let sessionChatOpening = false;
@@ -2077,6 +2278,7 @@ let realtimeSocket = null;
 let realtimeReconnectTimer = null;
 let realtimeReconnectAttempt = 0;
 let realtimeShouldReconnect = false;
+let authenticatedWorkspaceGeneration = 0;
 
 function updateDashboardClock() {
   const now = new Date();
@@ -2301,6 +2503,7 @@ async function route() {
         await route();
         window.history.pushState({ tutorProfile: true }, '', `/tutors/${publicProfileMatch[1]}`);
       } else {
+        endAuthenticatedWorkspace();
         closeRegisterDialog(false);
         clearLoginCredentials();
         show('auth');
@@ -2318,6 +2521,7 @@ async function route() {
       $('soonMsg').textContent = data.error;
       return;
     }
+    endAuthenticatedWorkspace();
     closeRegisterDialog(false);
     clearLoginCredentials();
     show('auth');
@@ -3035,7 +3239,9 @@ function closeQuizDialog() {
 }
 
 async function openTutorQuiz(quizId, statusMessage = '', sessionRequestId = null) {
+  const workspaceGeneration = authenticatedWorkspaceGeneration;
   const { ok, data } = await api(`/api/quizzes/${quizId}`);
+  if (workspaceGeneration !== authenticatedWorkspaceGeneration) return;
   if (!ok) {
     $('sessionQuizBuilderStatus').textContent = data.error || 'Could not load quiz.';
     return;
@@ -3396,9 +3602,11 @@ async function showTutorQuizAttempts(quizId, title) {
 }
 
 async function openLearnerQuiz(quizId, subject) {
+  const workspaceGeneration = authenticatedWorkspaceGeneration;
   const { ok, data } = await api(
     `/api/quizzes/${quizId}?subject=${encodeURIComponent(subject)}`
   );
+  if (workspaceGeneration !== authenticatedWorkspaceGeneration) return;
   if (!ok) {
     $('sessionRoomQuizStatus').textContent = data.error || 'Could not load quiz.';
     return;
@@ -3447,10 +3655,12 @@ async function openLearnerQuiz(quizId, subject) {
 }
 
 async function beginLearnerQuiz(quiz, subject, monitorConsent) {
+  const workspaceGeneration = authenticatedWorkspaceGeneration;
   const { ok, data } = await api(
     `/api/quizzes/${quiz.id}/attempts?subject=${encodeURIComponent(subject)}`,
     { focus_consent: monitorConsent }
   );
+  if (workspaceGeneration !== authenticatedWorkspaceGeneration) return;
   if (!ok) {
     $('quizDialogStatus').textContent = data.error || 'Could not start quiz.';
     return;
@@ -3567,6 +3777,7 @@ $('leaveCallButton').onclick = () => closeVideoCall();
 $('videoCallMinimize').onclick = () => {
   if (document.body.classList.contains('session-quiz-open')) return;
   const minimized = $('videoCallDialog').classList.toggle('session-call-dock');
+  if (minimized) $('videoCallChatDrawer').open = false;
   if (!minimized) closeSessionChat();
   $('videoCallMinimize').textContent = minimized ? 'Restore call' : 'Minimize call';
   document.body.classList.toggle('modal-open', !minimized);
@@ -3575,6 +3786,45 @@ $('callMuteButton').onclick = toggleCallAudio;
 $('callVideoButton').onclick = toggleCallVideo;
 $('videoCallDialog').onclick = event => {
   if (event.target === $('videoCallDialog')) closeVideoCall();
+};
+$('videoCallChatDrawer').addEventListener('toggle', handleVideoCallChatToggle);
+$('videoCallChatInput').addEventListener('input', () => {
+  $('videoCallChatSend').disabled = !activeVideoCall
+    || !$('videoCallChatInput').value.trim()
+    || videoCallChatSending;
+});
+$('videoCallChatInput').addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    $('videoCallChatForm').requestSubmit();
+  }
+});
+$('videoCallChatForm').onsubmit = async event => {
+  event.preventDefault();
+  const call = activeVideoCall;
+  const content = $('videoCallChatInput').value.trim();
+  if (!call || call.closed || !content || videoCallChatSending) return;
+  videoCallChatSending = true;
+  $('videoCallChatSend').disabled = true;
+  $('videoCallChatStatus').textContent = '';
+  try {
+    const { ok, data } = await api(
+      `/api/session-requests/${call.requestId}/call-messages`,
+      { content }
+    );
+    if (activeVideoCall !== call || call.closed) return;
+    if (!ok) {
+      $('videoCallChatStatus').textContent = data.error || 'Could not send call message.';
+      return;
+    }
+    $('videoCallChatInput').value = '';
+    await refreshVideoCallMessages(call);
+  } catch {
+    $('videoCallChatStatus').textContent = 'Could not send call message. Check your connection and try again.';
+  } finally {
+    videoCallChatSending = false;
+    $('videoCallChatSend').disabled = !activeVideoCall || !$('videoCallChatInput').value.trim();
+  }
 };
 
 $('resourceUploadForm').onsubmit = async event => {
@@ -3681,6 +3931,7 @@ async function loadPublicTutorProfile(tutorId) {
   $('publicTutorRate').textContent = data.is_free
     ? 'Free'
     : formatTutorRate(data.rate_per_hour);
+  renderTutorEffectiveness(data.effectiveness, 'publicTutorEffectiveness', 'publicTutorEffectivenessBadge');
 }
 
 async function loadFullTutorProfile(tutorId) {
@@ -3723,6 +3974,7 @@ async function loadFullTutorProfile(tutorId) {
     days.append(item);
   }
   $('fullTutorRate').textContent = data.is_free ? 'Free sessions' : formatTutorRate(data.rate_per_hour);
+  renderTutorEffectiveness(data.effectiveness, 'fullTutorEffectiveness', 'fullTutorEffectivenessBadge');
   $('fullTutorStatus').textContent = '';
   $('fullTutorContent').classList.remove('hide');
   const materials = $('fullTutorMaterials');
@@ -4081,6 +4333,8 @@ document.addEventListener('keydown', event => {
     closeSessionRequestConfirmation();
   } else if (event.key === 'Escape' && !$('acceptedRequestDialog').classList.contains('hide')) {
     closeAcceptedRequestNotice();
+  } else if (event.key === 'Escape' && !$('sessionEvaluationDialog').classList.contains('hide')) {
+    closeSessionEvaluation();
   } else if (event.key === 'Escape' && !$('learningMaterialsDialog').classList.contains('hide')) {
     closeLearningMaterialsDialog();
   } else if (event.key === 'Escape' && !$('videoCallDialog').classList.contains('hide')) {
@@ -4105,6 +4359,59 @@ window.addEventListener('popstate', () => {
   }
 });
 
+function renderTutorEffectiveness(summary, contentId, badgeId) {
+  const content = $(contentId);
+  const badge = $(badgeId);
+  content.replaceChildren();
+  const count = Number(summary?.evaluation_count || 0);
+  if (!count || summary?.overall_percent === null || summary?.overall_percent === undefined) {
+    badge.textContent = 'Awaiting feedback';
+    const empty = document.createElement('p');
+    empty.className = 'effectiveness-empty';
+    empty.textContent = 'No completed session evaluations yet. Tutor effectiveness will appear here after learners share feedback.';
+    content.append(empty);
+    return;
+  }
+  const score = Number(summary.overall_percent);
+  badge.textContent = score >= 90 ? 'Highly rated' : score >= 80 ? 'Strong feedback' : 'Growing together';
+  const overview = document.createElement('div');
+  overview.className = 'effectiveness-overview';
+  const scoreElement = document.createElement('strong');
+  scoreElement.className = 'effectiveness-score';
+  scoreElement.textContent = `${score.toFixed(1)}%`;
+  const caption = document.createElement('span');
+  caption.className = 'effectiveness-score-caption';
+  caption.textContent = 'overall effectiveness';
+  const countLabel = document.createElement('span');
+  countLabel.className = 'effectiveness-count';
+  countLabel.textContent = `${count} evaluation${count === 1 ? '' : 's'}`;
+  overview.append(scoreElement, caption, countLabel);
+  const breakdown = document.createElement('div');
+  breakdown.className = 'effectiveness-breakdown';
+  (summary.categories || []).forEach(category => {
+    const row = document.createElement('div');
+    row.className = 'effectiveness-category';
+    const heading = document.createElement('div');
+    heading.className = 'effectiveness-category-heading';
+    const label = document.createElement('span');
+    label.textContent = category.label;
+    const percentage = Number(category.percentage || 0);
+    const value = document.createElement('strong');
+    value.textContent = `${percentage.toFixed(1)}%`;
+    heading.append(label, value);
+    const track = document.createElement('div');
+    track.className = 'effectiveness-track';
+    track.setAttribute('role', 'img');
+    track.setAttribute('aria-label', `${category.label}: ${percentage.toFixed(1)} percent`);
+    const fill = document.createElement('span');
+    fill.style.width = `${Math.max(0, Math.min(100, percentage))}%`;
+    track.append(fill);
+    row.append(heading, track);
+    breakdown.append(row);
+  });
+  content.append(overview, breakdown);
+}
+
 function formatMessageTime(value) {
   if (!value) return '';
   const normalized = value.includes('T') ? value : `${value.replace(' ', 'T')}Z`;
@@ -4112,6 +4419,24 @@ function formatMessageTime(value) {
   return Number.isNaN(date.getTime())
     ? value
     : date.toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
+}
+
+function enableMessageTimestampToggle(bubble) {
+  bubble.tabIndex = 0;
+  bubble.setAttribute('role', 'button');
+  bubble.setAttribute('aria-expanded', 'false');
+  bubble.title = 'Click to show or hide the date and time';
+  const toggle = () => {
+    const showTime = bubble.classList.toggle('show-time');
+    bubble.setAttribute('aria-expanded', String(showTime));
+  };
+  bubble.addEventListener('click', toggle);
+  bubble.addEventListener('keydown', event => {
+    if ((event.key === 'Enter' || event.key === ' ') && event.target === bubble) {
+      event.preventDefault();
+      toggle();
+    }
+  });
 }
 
 function setConversationAvatar(image, userId, userName, hasPhoto) {
@@ -4347,21 +4672,20 @@ async function refreshSessionChatMessages(markRead = true) {
     const bubble = document.createElement('article');
     bubble.className = 'message-bubble';
     bubble.dataset.messageId = String(message.id);
-    if (message.sender_id === activeSessionConversation.current_user_id) bubble.classList.add('own');
+    if (Boolean(message.is_own)) bubble.classList.add('own');
     const meta = document.createElement('div');
     meta.className = 'message-meta';
-    const sender = document.createElement('strong');
-    sender.textContent = message.sender_name;
     const time = document.createElement('time');
     time.dateTime = message.sent_at;
     time.textContent = formatMessageTime(message.sent_at);
-    meta.append(sender, time);
+    meta.append(time);
     bubble.append(meta);
+    enableMessageTimestampToggle(bubble);
     if (message.has_image) {
       const image = document.createElement('img');
       image.className = 'message-image';
       image.src = `/conversations/${conversationId}/messages/${message.id}/image`;
-      image.alt = message.sender_id === activeSessionConversation.current_user_id
+      image.alt = Boolean(message.is_own)
         ? 'Picture you sent' : `Picture sent by ${message.sender_name}`;
       image.loading = 'lazy';
       bubble.append(image);
@@ -4474,8 +4798,119 @@ function closeLearnerProfile() {
   learnerProfileReturnFocus = null;
 }
 
+function stopVideoCallChatPolling() {
+  if (videoCallChatPollTimer !== null) {
+    window.clearInterval(videoCallChatPollTimer);
+    videoCallChatPollTimer = null;
+  }
+}
+
+function renderVideoCallMessages(messages) {
+  const thread = $('videoCallChatThread');
+  const existingIds = new Set(
+    Array.from(thread.querySelectorAll('[data-message-id]'), item => item.dataset.messageId)
+  );
+  if (!messages.length) {
+    if (!thread.querySelector('.messenger-empty')) {
+      const empty = document.createElement('p');
+      empty.className = 'messenger-empty';
+      empty.textContent = 'Messages here stay in this call chat.';
+      thread.replaceChildren(empty);
+    }
+    return;
+  }
+  thread.querySelector('.messenger-empty')?.remove();
+  const shouldScroll = thread.scrollTop + thread.clientHeight >= thread.scrollHeight - 40;
+  let added = false;
+  messages.forEach(message => {
+    if (existingIds.has(String(message.id))) return;
+    const bubble = document.createElement('article');
+    bubble.className = 'message-bubble';
+    bubble.dataset.messageId = String(message.id);
+    if (Boolean(message.is_own)) bubble.classList.add('own');
+    const meta = document.createElement('div');
+    meta.className = 'message-meta';
+    const time = document.createElement('time');
+    time.dateTime = message.sent_at;
+    time.textContent = formatMessageTime(message.sent_at);
+    meta.append(time);
+    enableMessageTimestampToggle(bubble);
+    const content = document.createElement('p');
+    content.className = 'message-content';
+    content.textContent = message.content;
+    bubble.append(meta, content);
+    thread.append(bubble);
+    added = true;
+  });
+  if (added && (shouldScroll || thread.querySelectorAll('[data-message-id]').length === 1)) {
+    thread.scrollTop = thread.scrollHeight;
+  }
+}
+
+async function refreshVideoCallMessages(call) {
+  if (!call || call.closed || activeVideoCall !== call || !$('videoCallChatDrawer').open) return;
+  const { ok, data } = await api(`/api/session-requests/${call.requestId}/call-messages`);
+  if (activeVideoCall !== call || call.closed || !$('videoCallChatDrawer').open) return;
+  if (!ok) {
+    $('videoCallChatStatus').textContent = data.error || 'Could not load call messages.';
+    return;
+  }
+  $('videoCallChatStatus').textContent = '';
+  renderVideoCallMessages(data.messages);
+}
+
+function startVideoCallChat(call) {
+  stopVideoCallChatPolling();
+  $('videoCallChatDrawer').open = false;
+  $('videoCallChatThread').replaceChildren();
+  $('videoCallChatStatus').textContent = '';
+  $('videoCallChatInput').value = '';
+  $('videoCallChatInput').disabled = true;
+  $('videoCallChatSend').disabled = true;
+  renderVideoCallMessages([]);
+}
+
+function handleVideoCallChatToggle() {
+  const drawer = $('videoCallChatDrawer');
+  const input = $('videoCallChatInput');
+  const send = $('videoCallChatSend');
+  if (!drawer.open) {
+    drawer.querySelector('summary').setAttribute('aria-label', 'Open video call chat');
+    stopVideoCallChatPolling();
+    input.disabled = true;
+    send.disabled = true;
+    return;
+  }
+  const call = activeVideoCall;
+  if (!call || call.closed || $('videoCallDialog').classList.contains('hide')
+      || $('videoCallDialog').classList.contains('session-call-dock')) {
+    drawer.open = false;
+    return;
+  }
+  drawer.querySelector('summary').setAttribute('aria-label', 'Close video call chat');
+  input.disabled = false;
+  send.disabled = !input.value.trim() || videoCallChatSending;
+  if (videoCallChatPollTimer !== null) return;
+  const poll = async () => {
+    if (videoCallChatPollInFlight || !drawer.open || !activeVideoCall || activeVideoCall !== call) return;
+    videoCallChatPollInFlight = true;
+    try {
+      await refreshVideoCallMessages(call);
+    } catch {
+      if (drawer.open && activeVideoCall === call) {
+        $('videoCallChatStatus').textContent = 'Connection interrupted. Retrying…';
+      }
+    } finally {
+      videoCallChatPollInFlight = false;
+    }
+  };
+  poll();
+  videoCallChatPollTimer = window.setInterval(poll, 2500);
+}
+
 function stopVideoCallMedia(call) {
   call.closed = true;
+  if (activeVideoCall === call) stopVideoCallChatPolling();
   if (call.localStream) call.localStream.getTracks().forEach(track => track.stop());
   if (call.peerConnection) call.peerConnection.close();
   if (call.socket && call.socket.readyState < WebSocket.CLOSING) call.socket.close();
@@ -4485,11 +4920,13 @@ function stopVideoCallMedia(call) {
 }
 
 function closeVideoCall(notifyPeer = true) {
+  $('videoCallChatDrawer').open = false;
   const call = activeVideoCall;
   if (call && notifyPeer && call.socket.readyState === WebSocket.OPEN) {
     call.socket.send(JSON.stringify({ type: 'hangup' }));
   }
   if (call) stopVideoCallMedia(call);
+  stopVideoCallChatPolling();
   $('videoCallDialog').classList.add('hide');
   $('videoCallDialog').classList.remove('session-call-dock');
   $('videoCallMinimize').textContent = 'Minimize call';
@@ -4568,6 +5005,7 @@ async function handleCallSignal(call, message) {
 }
 
 async function startVideoCall(sessionRequest) {
+  const workspaceGeneration = authenticatedWorkspaceGeneration;
   if (!window.isSecureContext && window.location.hostname !== 'localhost') {
     $('sessionRequestsStatus').textContent = 'Video calls require HTTPS on this deployment.';
     return;
@@ -4580,11 +5018,21 @@ async function startVideoCall(sessionRequest) {
   if (activeVideoCall) closeVideoCall();
   $('videoCallTitle').textContent =
     `Call with ${sessionRequest.direction === 'received' ? sessionRequest.learner_name : sessionRequest.tutor_name}`;
+  const tutorName = sessionRequest.direction === 'received'
+    ? currentProfileData?.full_name : sessionRequest.tutor_name;
+  const learnerName = sessionRequest.direction === 'received'
+    ? sessionRequest.learner_name : currentProfileData?.full_name;
+  const localIsTutor = sessionRequest.direction === 'received';
+  $('localCallParticipant').textContent = `${localIsTutor ? 'Tutor' : 'Learner'} · ${currentProfileData?.full_name || 'You'}`;
+  $('remoteCallParticipant').textContent = `${localIsTutor ? 'Learner' : 'Tutor'} · ${localIsTutor ? learnerName : tutorName}`;
+  $('localCallVideo').setAttribute('aria-label', `${currentProfileData?.full_name || 'You'}, ${localIsTutor ? 'tutor' : 'learner'} camera video`);
+  $('remoteCallVideo').setAttribute('aria-label', `${localIsTutor ? learnerName : tutorName}, ${localIsTutor ? 'learner' : 'tutor'} camera video`);
   $('videoCallStatus').textContent = 'Checking accepted session and requesting media permission…';
   $('videoCallDialog').classList.remove('hide');
   document.body.classList.add('modal-open');
   $('videoCallClose').focus();
   const { ok, data } = await api(`/api/session-requests/${sessionRequest.id}/video-config`);
+  if (workspaceGeneration !== authenticatedWorkspaceGeneration) return;
   if (!ok) {
     $('videoCallStatus').textContent = data.error || 'Video call is not authorized for this session.';
     return;
@@ -4593,8 +5041,13 @@ async function startVideoCall(sessionRequest) {
   try {
     localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
   } catch {
+    if (workspaceGeneration !== authenticatedWorkspaceGeneration) return;
     $('videoCallStatus').textContent =
       'Camera or microphone permission was denied or unavailable. Check browser permissions and use HTTPS.';
+    return;
+  }
+  if (workspaceGeneration !== authenticatedWorkspaceGeneration) {
+    localStream.getTracks().forEach(track => track.stop());
     return;
   }
   $('localCallVideo').srcObject = localStream;
@@ -4607,6 +5060,7 @@ async function startVideoCall(sessionRequest) {
     `${protocol}//${window.location.host}/ws/calls/${sessionRequest.id}`
   );
   const call = {
+    requestId: sessionRequest.id,
     socket,
     peerConnection,
     localStream,
@@ -4619,6 +5073,7 @@ async function startVideoCall(sessionRequest) {
     closed: false
   };
   activeVideoCall = call;
+  startVideoCallChat(call);
   peerConnection.ontrack = event => {
     event.streams[0]?.getTracks().forEach(track => remoteStream.addTrack(track));
   };
@@ -4678,7 +5133,107 @@ function toggleCallVideo() {
   $('callVideoButton').textContent = enabled ? 'Enable video' : 'Disable video';
 }
 
+function renderSessionEvaluationQuestions(categories) {
+  const root = $('sessionEvaluationQuestions');
+  root.replaceChildren();
+  const ratingLabels = { 5: 'Strongly agree', 4: 'Agree', 3: 'Neutral', 2: 'Disagree', 1: 'Strongly disagree' };
+  categories.forEach((category, categoryIndex) => {
+    const section = document.createElement('section');
+    section.className = 'evaluation-category-section';
+    const header = document.createElement('div');
+    header.className = 'evaluation-category-heading';
+    const number = document.createElement('span');
+    number.className = 'evaluation-category-number';
+    number.textContent = String(categoryIndex + 1);
+    const heading = document.createElement('div');
+    const title = document.createElement('h3');
+    title.textContent = category.label;
+    const description = document.createElement('p');
+    description.textContent = category.description;
+    heading.append(title, description);
+    header.append(number, heading);
+    section.append(header);
+    category.questions.forEach((question, questionIndex) => {
+      const questionKey = `${category.key}_${questionIndex + 1}`;
+      const fieldset = document.createElement('fieldset');
+      fieldset.className = 'evaluation-question';
+      const legend = document.createElement('legend');
+      legend.textContent = `${questionIndex + 1}. ${question}`;
+      const options = document.createElement('div');
+      options.className = 'evaluation-options';
+      [5, 4, 3, 2, 1].forEach((rating, ratingIndex) => {
+        const label = document.createElement('label');
+        label.className = 'evaluation-option';
+        label.title = ratingLabels[rating];
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = questionKey;
+        input.value = String(rating);
+        input.required = ratingIndex === 0;
+        input.setAttribute('aria-label', `${rating} - ${ratingLabels[rating]}`);
+        const value = document.createElement('span');
+        value.textContent = String(rating);
+        label.append(input, value);
+        options.append(label);
+      });
+      fieldset.append(legend, options);
+      section.append(fieldset);
+    });
+    root.append(section);
+  });
+}
+
+async function refreshSessionEvaluationCard(requestId) {
+  const workspaceGeneration = authenticatedWorkspaceGeneration;
+  const card = $('sessionEvaluationCard');
+  activeSessionEvaluationRequestId = requestId;
+  card.classList.remove('hide');
+  $('openSessionEvaluation').disabled = true;
+  $('openSessionEvaluation').classList.remove('hide');
+  $('sessionEvaluationDescription').textContent = 'Your feedback helps learners choose tutors and helps tutors improve.';
+  $('sessionEvaluationStatus').textContent = 'Checking evaluation availability…';
+  const { ok, data } = await api(`/api/session-requests/${requestId}/evaluation`);
+  if (workspaceGeneration !== authenticatedWorkspaceGeneration) return;
+  if (activeSessionEvaluationRequestId !== requestId) return;
+  if (!ok) {
+    activeSessionEvaluation = null;
+    $('sessionEvaluationStatus').textContent = data.error || 'Evaluation details could not be loaded.';
+    return;
+  }
+  activeSessionEvaluation = data;
+  if (data.submitted) {
+    $('openSessionEvaluation').classList.add('hide');
+    $('sessionEvaluationDescription').textContent = 'Your feedback has been recorded and contributes to the tutor’s profile effectiveness score.';
+    $('sessionEvaluationStatus').textContent = 'Thank you. You have evaluated this session.';
+  } else if (data.eligible) {
+    $('openSessionEvaluation').disabled = false;
+    $('sessionEvaluationStatus').textContent = 'Your session is complete. Share your feedback when you’re ready.';
+  } else {
+    $('sessionEvaluationStatus').textContent = data.eligible_at
+      ? 'This evaluation unlocks after the scheduled session time has ended.'
+      : 'An evaluation will be available after a scheduled session has ended.';
+  }
+}
+
+async function openSessionEvaluation() {
+  if (!activeSessionEvaluationRequestId) return;
+  await refreshSessionEvaluationCard(activeSessionEvaluationRequestId);
+  if (!activeSessionEvaluation?.eligible || activeSessionEvaluation.submitted) return;
+  renderSessionEvaluationQuestions(activeSessionEvaluation.categories || []);
+  $('sessionEvaluationFormStatus').textContent = '';
+  $('sessionEvaluationDialog').classList.remove('hide');
+  document.body.classList.add('modal-open');
+  $('closeSessionEvaluation').focus();
+}
+
+function closeSessionEvaluation() {
+  $('sessionEvaluationDialog').classList.add('hide');
+  document.body.classList.remove('modal-open');
+  $('openSessionEvaluation').focus();
+}
+
 async function loadSessionRoom(requestId) {
+  const workspaceGeneration = authenticatedWorkspaceGeneration;
   if (activeSessionRoomTimer) window.clearInterval(activeSessionRoomTimer);
   activeSessionRoomTimer = null;
   activeSessionRoom = null;
@@ -4687,6 +5242,7 @@ async function loadSessionRoom(requestId) {
   $('sessionRoomStatus').textContent = 'Loading session room…';
   $('sessionRoomFocusStatus').classList.add('hide');
   const { ok, data } = await api('/session-requests');
+  if (workspaceGeneration !== authenticatedWorkspaceGeneration) return;
   const sessionRequest = ok && Array.isArray(data.requests)
     ? data.requests.find(item => item.id === requestId)
     : null;
@@ -4698,9 +5254,21 @@ async function loadSessionRoom(requestId) {
   }
   const tutorId = sessionRequest.direction === 'received' ? currentUserId : sessionRequest.tutor_id;
   const { ok: tutorOk, data: tutor } = await api(`/api/tutors/${tutorId}`);
+  if (workspaceGeneration !== authenticatedWorkspaceGeneration) return;
   if (!tutorOk) {
     $('sessionRoomStatus').textContent = tutor.error || 'Tutor profile could not be loaded.';
     return;
+  }
+  const isTutor = sessionRequest.direction === 'received';
+  let learner = null;
+  if (isTutor) {
+    const learnerResult = await api(`/session-requests/${requestId}/learner-profile`);
+    if (workspaceGeneration !== authenticatedWorkspaceGeneration) return;
+    if (!learnerResult.ok) {
+      $('sessionRoomStatus').textContent = learnerResult.data.error || 'Learner profile could not be loaded.';
+      return;
+    }
+    learner = learnerResult.data;
   }
   activeSessionRoom = { ...sessionRequest, tutorId, tutor };
   $('sessionRoomStatus').textContent = '';
@@ -4711,13 +5279,49 @@ async function loadSessionRoom(requestId) {
   if (sessionRequest.requested_subject_name) {
     $('sessionRoomWhen').textContent += ` · Subject: ${sessionRequest.requested_subject_name}`;
   }
-  $('sessionTutorName').textContent = tutor.full_name;
-  $('sessionTutorRate').textContent = tutor.is_free ? 'Free sessions' : `Rate: ${formatTutorRate(tutor.rate_per_hour)}`;
-  $('sessionTutorSubjects').textContent = `Subjects: ${tutor.subjects.join(', ') || 'Not listed'}`;
-  $('sessionTutorAvatar').src = tutor.has_profile_photo
-    ? `/api/tutors/${tutorId}/photo?v=${Date.now()}`
-    : '/default-avatar.svg';
-  $('sessionTutorProfileLink').href = `/tutors/${tutorId}`;
+  const participantAvatar = $('sessionTutorAvatar');
+  participantAvatar.onerror = () => {
+    participantAvatar.onerror = null;
+    participantAvatar.src = '/default-avatar.svg';
+    participantAvatar.alt = 'Default profile picture';
+  };
+  if (isTutor) {
+    $('sessionTutorName').textContent = learner.full_name;
+    $('sessionParticipantRole').textContent = 'Learner';
+    participantAvatar.src = learner.has_profile_photo
+      ? `/api/users/${learner.id}/photo?v=${Date.now()}`
+      : '/default-avatar.svg';
+    participantAvatar.alt = learner.has_profile_photo
+      ? `${learner.full_name}'s profile picture`
+      : 'Default profile picture';
+    const learnerProfileLink = $('sessionTutorProfileLink');
+    learnerProfileLink.href = '#';
+    learnerProfileLink.textContent = 'View learner profile';
+    learnerProfileLink.onclick = event => {
+      event.preventDefault();
+      showLearnerProfile(requestId, learnerProfileLink);
+    };
+  } else {
+    $('sessionTutorName').textContent = tutor.full_name;
+    $('sessionParticipantRole').textContent = 'Peer tutor';
+    participantAvatar.src = tutor.has_profile_photo
+      ? `/api/tutors/${tutorId}/photo?v=${Date.now()}`
+      : '/default-avatar.svg';
+    participantAvatar.alt = tutor.has_profile_photo
+      ? `${tutor.full_name}'s profile picture`
+      : 'Default profile picture';
+    const tutorProfileLink = $('sessionTutorProfileLink');
+    tutorProfileLink.href = `/tutors/${tutorId}`;
+    tutorProfileLink.textContent = 'View tutor profile';
+    tutorProfileLink.onclick = null;
+  }
+  if (sessionRequest.direction === 'sent') {
+    await refreshSessionEvaluationCard(requestId);
+  } else {
+    activeSessionEvaluationRequestId = null;
+    activeSessionEvaluation = null;
+    $('sessionEvaluationCard').classList.add('hide');
+  }
   $('sessionRoomCall').onclick = () => startVideoCall(sessionRequest);
   $('sessionRoomChatButton').onclick = () => {
     if ($('sessionChatWidget').classList.contains('hide')) openSessionChat();
@@ -4752,9 +5356,13 @@ async function loadSessionRoom(requestId) {
 
 async function refreshSessionQuizRuns() {
   if (!activeSessionRoom) return;
+  const workspaceGeneration = authenticatedWorkspaceGeneration;
+  const requestId = activeSessionRoom.id;
   const { ok, data } = await api(
-    `/api/session-requests/${activeSessionRoom.id}/quiz-runs`
+    `/api/session-requests/${requestId}/quiz-runs`
   );
+  if (workspaceGeneration !== authenticatedWorkspaceGeneration
+      || !activeSessionRoom || activeSessionRoom.id !== requestId) return;
   if (!ok) {
     $('sessionRoomQuizStatus').textContent = data.error || 'Could not update the session quiz.';
     return;
@@ -4913,8 +5521,10 @@ async function refreshSessionQuizRuns() {
 }
 
 async function openSessionQuizAttempt(run) {
+  const workspaceGeneration = authenticatedWorkspaceGeneration;
   activeSessionQuizRunId = run.id;
   const { ok, data } = await api(`/api/session-quiz-runs/${run.id}/quiz`);
+  if (workspaceGeneration !== authenticatedWorkspaceGeneration) return;
   if (!ok) {
     activeSessionQuizRunId = null;
     $('sessionRoomQuizStatus').textContent = data.error || 'Could not open the session quiz.';
@@ -5415,6 +6025,41 @@ $('closeLearnerProfile').onclick = closeLearnerProfile;
 $('learnerProfileDialog').onclick = event => {
   if (event.target === $('learnerProfileDialog')) closeLearnerProfile();
 };
+$('openSessionEvaluation').onclick = openSessionEvaluation;
+$('closeSessionEvaluation').onclick = closeSessionEvaluation;
+$('cancelSessionEvaluation').onclick = closeSessionEvaluation;
+$('sessionEvaluationDialog').onclick = event => {
+  if (event.target === $('sessionEvaluationDialog')) closeSessionEvaluation();
+};
+$('sessionEvaluationForm').onsubmit = async event => {
+  event.preventDefault();
+  if (sessionEvaluationSubmitting || !activeSessionEvaluationRequestId) return;
+  const ratings = {};
+  $('sessionEvaluationQuestions').querySelectorAll('input[type="radio"]:checked').forEach(input => {
+    ratings[input.name] = Number(input.value);
+  });
+  sessionEvaluationSubmitting = true;
+  $('submitSessionEvaluation').disabled = true;
+  $('sessionEvaluationFormStatus').textContent = 'Submitting your feedback…';
+  try {
+    const { ok, data } = await api(
+      `/api/session-requests/${activeSessionEvaluationRequestId}/evaluation`,
+      { ratings }
+    );
+    if (!ok) {
+      $('sessionEvaluationFormStatus').textContent = data.error || 'Could not submit the evaluation.';
+      return;
+    }
+    $('sessionEvaluationDialog').classList.add('hide');
+    document.body.classList.remove('modal-open');
+    await refreshSessionEvaluationCard(activeSessionEvaluationRequestId);
+  } catch {
+    $('sessionEvaluationFormStatus').textContent = 'Could not submit the evaluation. Check your connection and try again.';
+  } finally {
+    sessionEvaluationSubmitting = false;
+    $('submitSessionEvaluation').disabled = false;
+  }
+};
 $('sessionChatClose').onclick = closeSessionChat;
 $('sessionChatHeader').addEventListener('pointerdown', beginSessionChatDrag);
 $('sessionChatAttach').onclick = () => $('sessionChatImageInput').click();
@@ -5736,6 +6381,77 @@ function closeLogoutConfirmation(restoreFocus = true) {
   logoutReturnFocus = null;
 }
 
+function endAuthenticatedWorkspace() {
+  authenticatedWorkspaceGeneration += 1;
+
+  closeSessionChat();
+  activeSessionConversation = null;
+  sessionChatPollInFlight = false;
+  sessionChatOpening = false;
+  sessionChatSending = false;
+  $('sessionChatInput').value = '';
+  $('sessionChatThread').replaceChildren();
+  $('sessionChatStatus').textContent = '';
+  clearSessionChatImage();
+
+  if (activeVideoCall) closeVideoCall();
+  else {
+    stopVideoCallChatPolling();
+    $('videoCallChatDrawer').open = false;
+    $('localCallVideo').srcObject = null;
+    $('remoteCallVideo').srcObject = null;
+    $('videoCallDialog').classList.add('hide');
+    $('videoCallDialog').classList.remove('session-call-dock');
+  }
+  videoCallChatPollInFlight = false;
+  videoCallChatSending = false;
+  $('videoCallChatThread').replaceChildren();
+  $('videoCallChatInput').value = '';
+  $('videoCallChatInput').disabled = true;
+  $('videoCallChatSend').disabled = true;
+  $('videoCallChatStatus').textContent = '';
+
+  stopSessionChatPolling();
+  stopDashboardClock();
+  stopRealtimeChat();
+  if (activeSessionRoomTimer !== null) window.clearInterval(activeSessionRoomTimer);
+  activeSessionRoomTimer = null;
+  activeSessionRoom = null;
+
+  sessionQuizInProgress = false;
+  activeSessionQuizRunId = null;
+  sessionQuizReadyPreferences = {};
+  cleanupQuizFocusMonitoring();
+  $('quizDialog').classList.add('hide');
+  $('quizDialog').classList.remove('session-quiz-overlay');
+  $('quizDialogContent').replaceChildren();
+  $('quizDialogClose').classList.remove('hide');
+  activeSessionEvaluationRequestId = null;
+  activeSessionEvaluation = null;
+  sessionEvaluationSubmitting = false;
+
+  $('sessionEvaluationDialog').classList.add('hide');
+  $('learnerProfileDialog').classList.add('hide');
+  $('tutorPublicProfile').classList.add('hide');
+  $('learningMaterialsDialog').classList.add('hide');
+  $('profilePhotoDialog').classList.add('hide');
+  $('acceptedRequestDialog').classList.add('hide');
+  $('sessionRequestConfirmDialog').classList.add('hide');
+  $('sessionSubjectDialog').classList.add('hide');
+  $('sessionRequestSuccessDialog').classList.add('hide');
+  $('registerDialog').classList.add('hide');
+  $('videoCallDialog').classList.add('hide');
+  $('sessionChatWidget').classList.add('hide');
+  document.body.classList.remove('modal-open', 'session-quiz-open');
+
+  if (profilePhotoPreviewUrl) URL.revokeObjectURL(profilePhotoPreviewUrl);
+  profilePhotoPreviewUrl = null;
+  selectedProfilePhoto = null;
+  currentUserId = null;
+  currentProfileData = null;
+  sessionRequestsCache = [];
+}
+
 async function confirmLogout() {
   const button = $('logoutConfirmSubmit');
   button.disabled = true;
@@ -5746,11 +6462,9 @@ async function confirmLogout() {
     button.disabled = false;
     return;
   }
-  stopSessionChatPolling();
-  stopDashboardClock();
-  stopRealtimeChat();
-  activeSessionConversation = null;
   closeLogoutConfirmation(false);
+  endAuthenticatedWorkspace();
+  window.history.replaceState({}, '', '/');
   show('auth');
   swap(false);
   clearLoginCredentials();

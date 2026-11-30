@@ -23,6 +23,7 @@ from quizzes import quizzes_bp
 from realtime import add_client, remove_client, send_to_user
 from resource_library import resource_library_bp
 from session_requests import session_requests_bp
+from tutor_evaluations import effectiveness_summary, tutor_evaluations_bp
 
 app = Flask(__name__, static_folder="public", static_url_path="")
 APP_ENV = os.environ.get("APP_ENV", "development").strip().casefold()
@@ -68,6 +69,7 @@ if resource_directory_is_static:
 
 init_db()
 app.register_blueprint(session_requests_bp)
+app.register_blueprint(tutor_evaluations_bp)
 app.register_blueprint(resource_library_bp)
 app.register_blueprint(quizzes_bp)
 sock = Sock(app)
@@ -364,6 +366,7 @@ def public_tutor_profile(tutor_id):
     profile["subjects"] = [row["subject_name"] for row in subjects]
     profile["subject_options"] = [dict(row) for row in subjects]
     profile["availability"] = [dict(slot) for slot in availability]
+    profile["effectiveness"] = effectiveness_summary(conn, tutor_id)
     profile.update(tutor_rate_data(conn, tutor_id))
     conn.close()
     response = jsonify(profile)
@@ -1347,6 +1350,74 @@ def video_call_configuration(request_id):
     return response
 
 
+@app.get("/api/session-requests/<int:request_id>/call-messages")
+def list_video_call_messages(request_id):
+    uid = session.get("uid")
+    if not uid:
+        return fail(401, "Not authenticated")
+    conn = get_db()
+    if not get_accepted_session_request(conn, request_id, uid):
+        conn.close()
+        return fail(404, "Accepted session not found")
+    rows = conn.execute(
+        """SELECT call_messages.id, call_messages.sender_id,
+                  CASE WHEN call_messages.sender_id = ? THEN 1 ELSE 0 END AS is_own,
+                  users.full_name AS sender_name, call_messages.content,
+                  call_messages.sent_at
+           FROM call_messages
+           JOIN users ON users.id = call_messages.sender_id
+           WHERE call_messages.session_request_id = ?
+           ORDER BY call_messages.sent_at, call_messages.id""",
+        (uid, request_id),
+    ).fetchall()
+    conn.close()
+    response = jsonify(messages=[dict(row) for row in rows])
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.post("/api/session-requests/<int:request_id>/call-messages")
+def send_video_call_message(request_id):
+    uid = session.get("uid")
+    if not uid:
+        return fail(401, "Not authenticated")
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return fail(400, "Message must be a JSON object")
+    content = data.get("content")
+    if not isinstance(content, str) or not content.strip():
+        return fail(400, "Message cannot be empty")
+    content = content.strip()
+    if len(content) > MAX_MESSAGE_LENGTH:
+        return fail(400, f"Message must be {MAX_MESSAGE_LENGTH} characters or fewer")
+    conn = get_db()
+    session_request = get_accepted_session_request(conn, request_id, uid)
+    if not session_request:
+        conn.close()
+        return fail(404, "Accepted session not found")
+    cursor = conn.execute(
+        """INSERT INTO call_messages (session_request_id, sender_id, content)
+           VALUES (?, ?, ?)""",
+        (request_id, uid, content),
+    )
+    conn.commit()
+    row = conn.execute(
+        """SELECT call_messages.id, call_messages.sender_id,
+                  CASE WHEN call_messages.sender_id = ? THEN 1 ELSE 0 END AS is_own,
+                  users.full_name AS sender_name, call_messages.content,
+                  call_messages.sent_at
+           FROM call_messages
+           JOIN users ON users.id = call_messages.sender_id
+           WHERE call_messages.id = ?""",
+        (uid, cursor.lastrowid),
+    ).fetchone()
+    conn.close()
+    response = jsonify(message=dict(row))
+    response.status_code = 201
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @sock.route("/ws/calls/<int:request_id>")
 def realtime_video_call(websocket, request_id):
     user_id = session.get("uid")
@@ -1588,7 +1659,9 @@ def list_messages(conversation_id):
         conn.close()
         return fail(404, "Conversation not found")
     rows = conn.execute(
-        """SELECT messages.id, messages.sender_id, users.full_name AS sender_name,
+        """SELECT messages.id, messages.sender_id,
+                  CASE WHEN messages.sender_id = ? THEN 1 ELSE 0 END AS is_own,
+                  users.full_name AS sender_name,
                   CASE WHEN messages.image_mime_type IS NOT NULL AND messages.content = '[Image]'
                        THEN '' ELSE messages.content END AS content,
                   messages.image_mime_type IS NOT NULL AS has_image,
@@ -1596,7 +1669,7 @@ def list_messages(conversation_id):
            FROM messages JOIN users ON users.id = messages.sender_id
            WHERE messages.conversation_id = ?
            ORDER BY messages.sent_at, messages.id""",
-        (conversation_id,),
+        (uid, conversation_id),
     ).fetchall()
     conn.close()
     response = jsonify(messages=[dict(row) for row in rows])
@@ -1674,14 +1747,16 @@ def send_message(conversation_id):
     )
     conn.commit()
     row = conn.execute(
-        """SELECT messages.id, messages.sender_id, users.full_name AS sender_name,
+        """SELECT messages.id, messages.sender_id,
+                  CASE WHEN messages.sender_id = ? THEN 1 ELSE 0 END AS is_own,
+                  users.full_name AS sender_name,
                   CASE WHEN messages.image_mime_type IS NOT NULL AND messages.content = '[Image]'
                        THEN '' ELSE messages.content END AS content,
                   messages.image_mime_type IS NOT NULL AS has_image,
                   messages.sent_at, messages.read_at
            FROM messages JOIN users ON users.id = messages.sender_id
            WHERE messages.id = ?""",
-        (cursor.lastrowid,),
+        (uid, cursor.lastrowid),
     ).fetchone()
     conn.close()
     recipient_id = (
