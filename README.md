@@ -37,7 +37,8 @@ Sample logins after seeding (password `password123`): `ana@example.com` (tutor),
 | `DB_FILE` | `./crai.db` | SQLite file path |
 | `RESOURCE_STORAGE_DIR` | `./uploads/resources` | Private resource upload directory. Required to point to persistent storage in production and must not be under `public/` |
 | `GEMINI_API_KEY` | unset | Server-side Google Gemini API key. Quiz generation returns unavailable when unset |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model name used by the server |
+| `GEMINI_MODEL` | `gemini-3.8-flash` | Gemini model name used by the server |
+| `GEMINI_FALLBACK_MODEL` | `gemini-3.5-flash-lite` | Used if the primary model remains overloaded after retries |
 | `STUN_URLS` | unset | Optional comma-separated STUN URLs used for WebRTC connectivity |
 | `TURN_URLS` | unset | Optional comma-separated TURN URLs. Configure this for networks that need TURN relay |
 | `TURN_SHARED_SECRET` | unset | Coturn REST shared secret used to create short-lived TURN credentials; required with `TURN_URLS` |
@@ -48,6 +49,8 @@ Sample logins after seeding (password `password123`): `ana@example.com` (tutor),
 | `TWILIO_ACCOUNT_SID` | unset | Twilio account SID |
 | `TWILIO_AUTH_TOKEN` | unset | Twilio auth token; keep it private |
 | `TWILIO_FROM_NUMBER` | unset | Twilio phone number in E.164 format |
+
+For local Gemini setup, copy `.env.example` to `.env`, then set `GEMINI_API_KEY` in `.env`. The server loads this file at startup. `.env` is excluded from Git; keep the key there and never put it in browser code or commit it. Restart the app after changing the key. Create or manage a key in [Google AI Studio](https://aistudio.google.com/app/apikey).
 
 The built-in secret is for local development only. Before deployment, configure a strong random `SECRET_KEY`; the app refuses to start in production without one. Production also requires `DB_FILE` and `RESOURCE_STORAGE_DIR` to be explicitly configured on persistent storage. Mount the persistent volume to contain both paths so accounts, messages, and uploaded files survive redeployments.
 

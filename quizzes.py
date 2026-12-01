@@ -1,7 +1,9 @@
 import io
 import json
 import os
+import random
 import re
+import time
 import zipfile
 from datetime import datetime, timezone
 from urllib.error import HTTPError, URLError
@@ -19,6 +21,9 @@ MAX_SOURCE_CHARS = 24000
 MIN_SOURCE_CHARS = 120
 MAX_FOCUS_EVENTS_PER_REQUEST = 30
 MAX_FOCUS_EVENTS_PER_ATTEMPT = 300
+GEMINI_503_RETRIES = 3
+GEMINI_RETRY_DELAYS = (2, 4, 8)
+GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
 STORAGE_KEY_RE = re.compile(r"^[0-9a-f]{32}\.(?:txt|md|pdf|docx)$")
 
 
@@ -198,7 +203,7 @@ def _validate_questions(payload, multiple_choice_count, identification_count, so
 
 def generate_questions(source_text, multiple_choice_count, identification_count):
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip()
+    model = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash").strip()
     if not api_key:
         raise QuizGenerationUnavailable(
             "Quiz generation is unavailable. Configure GEMINI_API_KEY on the server."
@@ -219,10 +224,6 @@ def generate_questions(source_text, multiple_choice_count, identification_count)
         "SOURCE TEXT:\n"
         f"{source_text}"
     )
-    endpoint = (
-        "https://generativelanguage.googleapis.com/v1beta/models/"
-        f"{quote(model, safe='')}:generateContent?key={quote(api_key, safe='')}"
-    )
     request_data = json.dumps(
         {
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
@@ -232,15 +233,43 @@ def generate_questions(source_text, multiple_choice_count, identification_count)
             },
         }
     ).encode("utf-8")
-    provider_request = Request(
-        endpoint,
-        data=request_data,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
+    fallback_model = os.environ.get("GEMINI_FALLBACK_MODEL", GEMINI_FALLBACK_MODEL).strip()
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", fallback_model):
+        raise QuizGenerationUnavailable("GEMINI_FALLBACK_MODEL has an invalid value.")
+    models_to_try = [model]
+    if fallback_model != model:
+        models_to_try.append(fallback_model)
     try:
-        with urlopen(provider_request, timeout=45) as response:
-            provider_payload = json.loads(response.read(1024 * 1024 + 1))
+        last_overload = None
+        for model_index, request_model in enumerate(models_to_try):
+            endpoint = (
+                "https://generativelanguage.googleapis.com/v1beta/models/"
+                f"{quote(request_model, safe='')}:generateContent?key={quote(api_key, safe='')}"
+            )
+            provider_request = Request(
+                endpoint,
+                data=request_data,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            for attempt in range(GEMINI_503_RETRIES + 1):
+                try:
+                    with urlopen(provider_request, timeout=45) as response:
+                        provider_payload = json.loads(response.read(1024 * 1024 + 1))
+                    last_overload = None
+                    break
+                except HTTPError as error:
+                    if error.code != 503:
+                        raise
+                    last_overload = error
+                    if attempt >= GEMINI_503_RETRIES:
+                        break
+                    delay = GEMINI_RETRY_DELAYS[attempt]
+                    time.sleep(delay + random.uniform(0, 0.25))
+            if last_overload is None:
+                break
+            if model_index == len(models_to_try) - 1:
+                raise last_overload
     except HTTPError as error:
         raise QuizGenerationUnavailable(
             f"Gemini could not generate questions (HTTP {error.code}). Try again later."
@@ -338,7 +367,7 @@ def _session_quiz_run_access(conn, run_id, user_id):
 
 def _grade_short_answers_with_gemini(questions, answers):
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip()
+    model = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash").strip()
     identification = [
         {
             "id": question["id"],

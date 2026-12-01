@@ -12,6 +12,10 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 from flask import Flask, jsonify, make_response, request, send_file, session
 from flask_sock import Sock
 from werkzeug.security import check_password_hash, generate_password_hash

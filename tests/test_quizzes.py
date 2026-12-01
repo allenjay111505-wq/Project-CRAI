@@ -4,6 +4,7 @@ import os
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 _database_dir = tempfile.TemporaryDirectory()
 os.environ["DB_FILE"] = os.path.join(_database_dir.name, "test.db")
@@ -175,6 +176,55 @@ class QuizTestCase(unittest.TestCase):
             ).status_code,
             403,
         )
+
+    def test_generation_retries_transient_503_once(self):
+        overloaded = HTTPError(
+            "https://generativelanguage.googleapis.com/",
+            503,
+            "Temporarily unavailable",
+            {},
+            io.BytesIO(b"{}"),
+        )
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}), patch(
+            "quizzes.urlopen",
+            side_effect=[overloaded, self.provider_response()],
+        ) as provider, patch("quizzes.time.sleep") as wait, patch(
+            "quizzes.random.uniform", return_value=0
+        ):
+            generated = self.generate()
+        self.assertEqual(generated.status_code, 201)
+        self.assertIsInstance(generated.get_json()["id"], int)
+        self.assertEqual(provider.call_count, 2)
+        wait.assert_called_once()
+
+    def test_generation_falls_back_after_primary_model_remains_overloaded(self):
+        overloaded = HTTPError(
+            "https://generativelanguage.googleapis.com/",
+            503,
+            "Temporarily unavailable",
+            {},
+            io.BytesIO(b"{}"),
+        )
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}), patch(
+            "quizzes.urlopen",
+            side_effect=[overloaded, overloaded, overloaded, overloaded, self.provider_response()],
+        ) as provider, patch("quizzes.time.sleep") as wait, patch(
+            "quizzes.random.uniform", return_value=0
+        ):
+            generated = self.generate()
+        self.assertEqual(generated.status_code, 201)
+        self.assertEqual(provider.call_count, 5)
+        self.assertEqual(
+            [call.args[0].full_url.split("/models/")[1].split(":")[0] for call in provider.call_args_list],
+            [
+                "gemini-3.8-flash",
+                "gemini-3.8-flash",
+                "gemini-3.8-flash",
+                "gemini-3.8-flash",
+                "gemini-3.5-flash-lite",
+            ],
+        )
+        self.assertEqual([call.args[0] for call in wait.call_args_list], [2, 4, 8])
 
     def test_unreadable_or_unverified_material_never_creates_fake_quiz(self):
         with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}), patch(
