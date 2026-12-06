@@ -728,6 +728,12 @@ input[type="checkbox"]{width:18px;min-height:18px;accent-color:var(--blue)}
 .public-profile-overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow-y:auto;padding:28px;background:rgba(12,24,42,.58);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
 .session-request-confirm-overlay{z-index:40}
 .public-profile-modal{position:relative;width:min(940px,100%);max-height:calc(100vh - 56px);overflow-y:auto;padding:clamp(20px,3vw,32px);border:1px solid rgba(255,255,255,.7);border-radius:24px;background:linear-gradient(155deg,#fff 0%,#fff 72%,#f8faff 100%);box-shadow:0 28px 90px rgba(3,14,30,.3)}
+#tutorPublicProfile .public-profile-modal{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--blue) 26%,transparent) transparent;scrollbar-gutter:stable}
+#tutorPublicProfile .public-profile-modal::-webkit-scrollbar{width:7px}
+#tutorPublicProfile .public-profile-modal::-webkit-scrollbar-button{display:none;width:0;height:0}
+#tutorPublicProfile .public-profile-modal::-webkit-scrollbar-track{margin:14px 0;border-radius:99px;background:transparent}
+#tutorPublicProfile .public-profile-modal::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:99px;background:color-mix(in srgb,var(--blue) 30%,transparent);background-clip:padding-box}
+#tutorPublicProfile .public-profile-modal::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--blue) 48%,transparent);background-clip:padding-box}
 .public-profile-modal-header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:20px}
 .public-profile-modal-header h1{margin:0 0 5px;color:var(--navy)}
 .public-profile-modal-header p:last-child{margin:0;color:var(--muted)}
@@ -4562,9 +4568,7 @@ $('closeTutorProfile').onclick = closeTutorProfile;
 $('publicTutorViewMore').onclick = () => {
   const tutorId = publicTutorId;
   if (!tutorId) return;
-  closeTutorProfile();
-  window.history.pushState({ fullTutorProfile: true }, '', `/tutors/${tutorId}/profile`);
-  route();
+  window.location.assign(`/tutors/${tutorId}/profile`);
 };
 $('fullTutorBack').onclick = async () => {
   window.history.pushState({}, '', '/');
@@ -5445,7 +5449,7 @@ async function refreshSessionEvaluationCard(requestId) {
   $('openSessionEvaluation').disabled = true;
   $('openSessionEvaluation').classList.remove('hide');
   $('sessionEvaluationDescription').textContent = 'Your feedback helps learners choose tutors and helps tutors improve.';
-  $('sessionEvaluationStatus').textContent = 'Checking evaluation availability…';
+  $('sessionEvaluationStatus').textContent = 'Loading evaluation form…';
   const { ok, data } = await api(`/api/session-requests/${requestId}/evaluation`);
   if (workspaceGeneration !== authenticatedWorkspaceGeneration) return;
   if (activeSessionEvaluationRequestId !== requestId) return;
@@ -5459,20 +5463,16 @@ async function refreshSessionEvaluationCard(requestId) {
     $('openSessionEvaluation').classList.add('hide');
     $('sessionEvaluationDescription').textContent = 'Your feedback has been recorded and contributes to the tutor’s profile effectiveness score.';
     $('sessionEvaluationStatus').textContent = 'Thank you. You have evaluated this session.';
-  } else if (data.eligible) {
-    $('openSessionEvaluation').disabled = false;
-    $('sessionEvaluationStatus').textContent = 'Your session is complete. Share your feedback when you’re ready.';
   } else {
-    $('sessionEvaluationStatus').textContent = data.eligible_at
-      ? 'This evaluation unlocks after the scheduled session time has ended.'
-      : 'An evaluation will be available after a scheduled session has ended.';
+    $('openSessionEvaluation').disabled = false;
+    $('sessionEvaluationStatus').textContent = 'Share your feedback about this session whenever you’re ready.';
   }
 }
 
 async function openSessionEvaluation() {
   if (!activeSessionEvaluationRequestId) return;
   await refreshSessionEvaluationCard(activeSessionEvaluationRequestId);
-  if (!activeSessionEvaluation?.eligible || activeSessionEvaluation.submitted) return;
+  if (!activeSessionEvaluation || activeSessionEvaluation.submitted) return;
   renderSessionEvaluationQuestions(activeSessionEvaluation.categories || []);
   $('sessionEvaluationFormStatus').textContent = '';
   $('sessionEvaluationDialog').classList.remove('hide');

@@ -1,9 +1,6 @@
-from datetime import datetime, timedelta, timezone
-
 from flask import Blueprint, jsonify, request, session
 
 from db import get_db
-from session_requests import _slot_datetime
 
 tutor_evaluations_bp = Blueprint("tutor_evaluations", __name__)
 
@@ -66,9 +63,6 @@ RATING_LABELS = {
     "2": "Disagree",
     "1": "Strongly disagree",
 }
-SESSION_DURATION = timedelta(hours=1)
-
-
 def effectiveness_summary(conn, tutor_id):
     rows = conn.execute(
         """SELECT responses.category_key, AVG(responses.rating) AS average_rating,
@@ -114,35 +108,10 @@ def _evaluation_context(conn, request_id, learner_id):
         "SELECT id, created_at FROM tutor_evaluations WHERE session_request_id = ?",
         (request_id,),
     ).fetchone()
-    offset = row["timezone_offset_minutes"]
-    offset = -480 if offset is None else offset
-    start = _slot_datetime(row["scheduled_for"], offset)
-    eligible_at = None
-    if start:
-        eligible_at = start + SESSION_DURATION
-        local_start = start.astimezone(timezone(timedelta(minutes=-offset)))
-        slot = conn.execute(
-            """SELECT end_time FROM availability
-               WHERE tutor_id = ? AND subject_id = ? AND day = ? AND start_time = ?
-               ORDER BY id LIMIT 1""",
-            (
-                row["tutor_id"], row["requested_subject_id"],
-                local_start.strftime("%A"), local_start.strftime("%H:%M"),
-            ),
-        ).fetchone()
-        if slot:
-            local_end = datetime.combine(
-                local_start.date(), datetime.strptime(slot["end_time"], "%H:%M").time()
-            )
-            if local_end <= local_start:
-                local_end += timedelta(days=1)
-            eligible_at = _slot_datetime(local_end.strftime("%Y-%m-%dT%H:%M"), offset)
-    eligible = bool(eligible_at and datetime.now(timezone.utc) >= eligible_at)
     return row, {
-        "eligible": eligible,
+        "eligible": True,
         "submitted": existing is not None,
         "submitted_at": existing["created_at"] if existing else None,
-        "eligible_at": eligible_at.isoformat() if eligible_at else None,
         "ratings": RATING_LABELS,
         "categories": EVALUATION_CATEGORIES,
     }
@@ -193,9 +162,6 @@ def submit_session_evaluation(request_id):
         if evaluation["submitted"]:
             conn.rollback()
             return jsonify(error="You have already evaluated this session"), 409
-        if not evaluation["eligible"]:
-            conn.rollback()
-            return jsonify(error="The evaluation opens after the scheduled session has ended"), 409
         cursor = conn.execute(
             """INSERT INTO tutor_evaluations (session_request_id, tutor_id, learner_id)
                VALUES (?, ?, ?)""",
