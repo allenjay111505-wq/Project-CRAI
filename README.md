@@ -17,8 +17,6 @@ python seed.py                 # optional: sample users and subjects
 python app.py                  # http://localhost:3000
 ```
 
-At startup, the app saves a QR code as `access_qr.png` beside `app.py`. Scan it from a device on the same Wi-Fi to open the app. The PNG is regenerated on startup. If the device cannot connect, check that both devices are on the same network and that the computer's firewall allows the app's port (default `3000`).
-
 The database file `crai.db` and all tables are created automatically from `schema.sql`.
 Messages and conversations are stored locally in SQLite.
 New resource, quiz, assignment, attempt, and focus-indicator tables are created additively by the existing idempotent schema initialization; existing account and tutoring data is not dropped.
