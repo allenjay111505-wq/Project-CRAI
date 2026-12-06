@@ -17,6 +17,7 @@ from db import get_db
 
 quizzes_bp = Blueprint("quizzes", __name__)
 MAX_QUESTIONS_PER_TEST = 30
+MAX_QUESTIONS_PER_GENERATION = 10
 MAX_SOURCE_CHARS = 24000
 MIN_SOURCE_CHARS = 120
 MAX_FOCUS_EVENTS_PER_REQUEST = 30
@@ -24,6 +25,7 @@ MAX_FOCUS_EVENTS_PER_ATTEMPT = 300
 GEMINI_503_RETRIES = 3
 GEMINI_RETRY_DELAYS = (2, 4, 8)
 GEMINI_REQUEST_TIMEOUT_SECONDS = 120
+GEMINI_QUESTIONS_PER_BATCH = 3
 GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
 STORAGE_KEY_RE = re.compile(r"^[0-9a-f]{32}\.(?:txt|md|pdf|docx)$")
 
@@ -123,20 +125,52 @@ def _normalized_text(value):
     return " ".join(str(value).casefold().split())
 
 
+def _source_excerpt_for_answer(answer, source_text):
+    answer_parts = answer.strip().split()
+    if not answer_parts:
+        return None
+    answer_pattern = r"\s+".join(re.escape(part) for part in answer_parts)
+    answer_match = re.search(answer_pattern, source_text, re.IGNORECASE)
+    if not answer_match:
+        return None
+
+    start = 0
+    end = len(source_text)
+    for boundary in re.finditer(r"""[.!?]["'’”)]*(?=\s|$)|[\r\n]+""", source_text):
+        if boundary.end() <= answer_match.start():
+            start = boundary.end()
+        elif boundary.start() >= answer_match.end():
+            end = boundary.start()
+            break
+
+    if end - start > 1000:
+        start = max(start, answer_match.start() - 450)
+        end = min(end, start + 1000)
+        if end < answer_match.end():
+            start = max(start, answer_match.end() - 1000)
+            end = min(len(source_text), start + 1000)
+    excerpt = source_text[start:end].strip()
+    return excerpt or None
+
+
 def _require_source_evidence(answer, evidence, source_text):
     source_normalized = _normalized_text(source_text)
     evidence_normalized = _normalized_text(evidence)
     answer_normalized = _normalized_text(answer)
     if (
-        len(evidence_normalized) < 12
-        or evidence_normalized not in source_normalized
-        or not answer_normalized
-        or answer_normalized not in evidence_normalized
+        len(evidence_normalized) >= 12
+        and evidence_normalized in source_normalized
+        and answer_normalized
+        and answer_normalized in evidence_normalized
     ):
-        raise QuizGenerationError(
-            "Generated content could not be verified against an exact source excerpt. "
-            "Add clearer source material or regenerate."
-        )
+        return evidence.strip()
+    source_excerpt = _source_excerpt_for_answer(answer, source_text)
+    if source_excerpt:
+        return source_excerpt
+    raise QuizGenerationError(
+        "Generated content could not be verified against the source text. "
+        "Add clearer source material or regenerate."
+    )
 
 
 def _validate_questions(payload, multiple_choice_count, identification_count, source_text):
@@ -178,7 +212,7 @@ def _validate_questions(payload, multiple_choice_count, identification_count, so
                 ):
                     raise QuizGenerationError("A generated multiple-choice question was invalid.")
                 answer_text = options[answer].strip()
-                _require_source_evidence(answer_text, evidence, source_text)
+                evidence = _require_source_evidence(answer_text, evidence, source_text)
                 options_json = json.dumps([option.strip() for option in options])
                 answer_key = str(answer)
             else:
@@ -187,7 +221,7 @@ def _validate_questions(payload, multiple_choice_count, identification_count, so
                 if not isinstance(answer, str) or not answer.strip() or len(answer) > 250:
                     raise QuizGenerationError("A generated identification answer was invalid.")
                 answer_text = answer.strip()
-                _require_source_evidence(answer_text, evidence, source_text)
+                evidence = _require_source_evidence(answer_text, evidence, source_text)
                 answer_key = answer_text
             validated.append(
                 {
@@ -202,7 +236,7 @@ def _validate_questions(payload, multiple_choice_count, identification_count, so
     return validated
 
 
-def generate_questions(source_text, multiple_choice_count, identification_count):
+def _generate_question_batch(source_text, multiple_choice_count, identification_count):
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     model = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash").strip()
     if not api_key:
@@ -241,8 +275,10 @@ def generate_questions(source_text, multiple_choice_count, identification_count)
     if fallback_model != model:
         models_to_try.append(fallback_model)
     try:
-        last_overload = None
         for model_index, request_model in enumerate(models_to_try):
+            last_overload = None
+            last_connection_error = None
+            last_rate_limit = None
             endpoint = (
                 "https://generativelanguage.googleapis.com/v1beta/models/"
                 f"{quote(request_model, safe='')}:generateContent?key={quote(api_key, safe='')}"
@@ -262,6 +298,9 @@ def generate_questions(source_text, multiple_choice_count, identification_count)
                     last_overload = None
                     break
                 except HTTPError as error:
+                    if error.code == 429:
+                        last_rate_limit = error
+                        break
                     if error.code != 503:
                         raise
                     last_overload = error
@@ -269,15 +308,36 @@ def generate_questions(source_text, multiple_choice_count, identification_count)
                         break
                     delay = GEMINI_RETRY_DELAYS[attempt]
                     time.sleep(delay + random.uniform(0, 0.25))
+                except (URLError, TimeoutError, OSError) as error:
+                    last_connection_error = error
+                    break
+            if last_connection_error is not None:
+                if model_index == len(models_to_try) - 1:
+                    raise last_connection_error
+                continue
+            if last_rate_limit is not None:
+                if model_index == len(models_to_try) - 1:
+                    raise last_rate_limit
+                continue
             if last_overload is None:
                 break
             if model_index == len(models_to_try) - 1:
                 raise last_overload
     except HTTPError as error:
+        if error.code == 429:
+            raise QuizGenerationUnavailable(
+                "Gemini's rate limit or usage quota was reached (HTTP 429). "
+                "Wait for the quota to reset, or check your project's Gemini API usage and limits."
+            ) from error
         raise QuizGenerationUnavailable(
             f"Gemini could not generate questions (HTTP {error.code}). Try again later."
         ) from error
     except (URLError, TimeoutError, OSError) as error:
+        reason = error.reason if isinstance(error, URLError) else error
+        if isinstance(reason, TimeoutError):
+            raise QuizGenerationUnavailable(
+                "Gemini took too long to respond. Try again or use shorter lesson material."
+            ) from error
         raise QuizGenerationUnavailable(
             "Could not connect to Gemini for quiz generation. Try again later."
         ) from error
@@ -300,6 +360,34 @@ def generate_questions(source_text, multiple_choice_count, identification_count)
     )
 
 
+def generate_questions(source_text, multiple_choice_count, identification_count):
+    remaining_multiple_choice = multiple_choice_count
+    remaining_identification = identification_count
+    questions = []
+
+    while remaining_multiple_choice or remaining_identification:
+        batch_multiple_choice = min(
+            remaining_multiple_choice, GEMINI_QUESTIONS_PER_BATCH
+        )
+        batch_identification = min(
+            remaining_identification, GEMINI_QUESTIONS_PER_BATCH
+        )
+        questions.extend(
+            _generate_question_batch(
+                source_text, batch_multiple_choice, batch_identification
+            )
+        )
+        remaining_multiple_choice -= batch_multiple_choice
+        remaining_identification -= batch_identification
+
+    positions = {1: 0, 2: 0}
+    for question in questions:
+        test_number = question["test_number"]
+        positions[test_number] += 1
+        question["position"] = positions[test_number]
+    return questions
+
+
 def _parse_question_counts(data):
     counts = []
     for field in ("multiple_choice_count", "identification_count"):
@@ -312,6 +400,8 @@ def _parse_question_counts(data):
         if value < 1 or value > MAX_QUESTIONS_PER_TEST:
             return None, "Question counts must be whole numbers from 1 to 30"
         counts.append(value)
+    if sum(counts) > MAX_QUESTIONS_PER_GENERATION:
+        return None, "A quiz can contain at most 10 questions total across both types"
     return tuple(counts), None
 
 

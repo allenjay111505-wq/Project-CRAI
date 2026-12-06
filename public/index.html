@@ -1945,11 +1945,12 @@ input[type="file"]:focus-visible{outline:3px solid rgba(227,179,65,.72);outline-
                   <input id="sessionQuizTitle" maxlength="120" required placeholder="e.g. Web systems review">
                 </label>
                 <label for="sessionQuizMcCount">Multiple-choice questions
-                  <input id="sessionQuizMcCount" type="number" min="1" max="10" value="3" required>
+                  <input id="sessionQuizMcCount" type="number" min="1" max="9" value="3" required>
                 </label>
                 <label for="sessionQuizIdCount">Identification questions
-                  <input id="sessionQuizIdCount" type="number" min="1" max="10" value="3" required>
+                  <input id="sessionQuizIdCount" type="number" min="1" max="9" value="3" required>
                 </label>
+                <span class="muted">Maximum 10 questions total across both types.</span>
                 <label class="consent-option" for="sessionQuizGeminiConsent">
                   <input id="sessionQuizGeminiConsent" type="checkbox" required>
                   <span>I authorize sending this lesson material and discussion notes to Gemini to draft quiz questions. I will review and edit the draft before it is used.</span>
@@ -3754,17 +3755,20 @@ async function openTutorQuiz(quizId, statusMessage = '', sessionRequestId = null
   const mcInput = document.createElement('input');
   mcInput.type = 'number';
   mcInput.min = '1';
-  mcInput.max = '30';
-  mcInput.value = mcCount || 1;
+  mcInput.max = '9';
+  mcInput.value = Math.max(1, Math.min(mcCount || 1, 9));
   mcLabel.append(mcInput);
   const idLabel = document.createElement('label');
   idLabel.textContent = 'Test 2 question count';
   const idInput = document.createElement('input');
   idInput.type = 'number';
   idInput.min = '1';
-  idInput.max = '30';
-  idInput.value = idCount || 1;
+  idInput.max = '9';
+  idInput.value = Math.max(1, Math.min(idCount || 1, 10 - Number(mcInput.value)));
   idLabel.append(idInput);
+  const countLimit = document.createElement('small');
+  countLimit.className = 'muted';
+  countLimit.textContent = 'Maximum 10 questions total across both types.';
   const consentLabel = document.createElement('label');
   consentLabel.className = 'consent-option';
   const consent = document.createElement('input');
@@ -3776,9 +3780,14 @@ async function openTutorQuiz(quizId, statusMessage = '', sessionRequestId = null
   );
   const regenerateButton = document.createElement('button');
   regenerateButton.textContent = 'Regenerate draft';
-  regenerateForm.append(mcLabel, idLabel, consentLabel, regenerateButton);
+  regenerateForm.append(mcLabel, idLabel, countLimit, consentLabel, regenerateButton);
   regenerateForm.onsubmit = async event => {
     event.preventDefault();
+    if (Number(mcInput.value) + Number(idInput.value) > 10) {
+      $('quizDialogStatus').textContent =
+        'A quiz can contain at most 10 questions total across both types.';
+      return;
+    }
     const result = await api(`/api/quizzes/${quiz.id}/regenerate`, {
       multiple_choice_count: Number(mcInput.value),
       identification_count: Number(idInput.value),
@@ -5894,6 +5903,12 @@ $('sessionQuizUploadForm').onsubmit = async event => {
   const status = $('sessionQuizBuilderStatus');
   const file = $('sessionQuizResourceFile').files[0];
   const lessonNotes = $('sessionQuizResourceDescription').value.trim();
+  const totalQuestions = Number($('sessionQuizMcCount').value)
+    + Number($('sessionQuizIdCount').value);
+  if (totalQuestions > 10) {
+    status.textContent = 'A quiz can contain at most 10 questions total across both types.';
+    return;
+  }
   if (!file && lessonNotes.length < 120) {
     status.textContent = 'Add at least 120 characters of lesson notes, or attach a handout.';
     return;

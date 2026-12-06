@@ -99,13 +99,13 @@ class QuizTestCase(unittest.TestCase):
         conn.close()
         return user_id
 
-    def provider_response(self, evidence=MC_EVIDENCE):
+    def provider_response(self, evidence=MC_EVIDENCE, answer="chemical energy"):
         generated = {
             "test1": [
                 {
                     "question": "What does photosynthesis convert light energy into?",
                     "options": [
-                        "chemical energy",
+                        answer,
                         "thermal energy",
                         "sound energy",
                         "electrical energy",
@@ -234,14 +234,29 @@ class QuizTestCase(unittest.TestCase):
         )
         self.assertEqual([call.args[0] for call in wait.call_args_list], [2, 4, 8])
 
-    def test_unreadable_or_unverified_material_never_creates_fake_quiz(self):
+    def test_invalid_model_quote_uses_verified_source_excerpt(self):
         with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}), patch(
             "quizzes.urlopen", return_value=self.provider_response("not in source")
         ):
             result = self.generate()
-        self.assertEqual(result.status_code, 422)
-        self.assertIn("verified", result.get_json()["error"])
-        self.assertEqual(self.tutor.get("/api/quizzes").get_json()["quizzes"], [])
+        self.assertEqual(result.status_code, 201)
+        quiz_id = result.get_json()["id"]
+        quiz = self.tutor.get(f"/api/quizzes/{quiz_id}").get_json()["quiz"]
+        multiple_choice = next(
+            question for question in quiz["questions"] if question["test_number"] == 1
+        )
+        self.assertIn(multiple_choice["source_excerpt"], SOURCE_TEXT)
+        self.assertIn("chemical energy", multiple_choice["source_excerpt"].lower())
+
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}), patch(
+            "quizzes.urlopen",
+            return_value=self.provider_response(
+                "not in source", answer="unsupported statement"
+            ),
+        ):
+            unsupported = self.generate()
+        self.assertEqual(unsupported.status_code, 422)
+        self.assertIn("verified", unsupported.get_json()["error"])
 
         conn = get_db()
         conn.execute(
