@@ -50,8 +50,16 @@ Sample logins after seeding (password `password123`): `ana@example.com` (tutor),
 | `TWILIO_ACCOUNT_SID` | unset | Twilio account SID |
 | `TWILIO_AUTH_TOKEN` | unset | Twilio auth token; keep it private |
 | `TWILIO_FROM_NUMBER` | unset | Twilio phone number in E.164 format |
+| `PUBLIC_BASE_URL` | unset | Public HTTPS origin used in password reset links |
+| `SMTP_HOST` | unset | SMTP server used to send password reset emails |
+| `SMTP_PORT` | `587` | SMTP port; use `465` for implicit TLS |
+| `SMTP_USERNAME` | unset | Optional SMTP username; required with `SMTP_PASSWORD` |
+| `SMTP_PASSWORD` | unset | Optional SMTP password; keep it private |
+| `SMTP_FROM_EMAIL` | unset | Sender email address for reset emails |
 
 For local Gemini setup, copy `.env.example` to `.env`, then set `GEMINI_API_KEY` in `.env`. The server loads this file at startup. `.env` is excluded from Git; keep the key there and never put it in browser code or commit it. Restart the app after changing the key. Create or manage a key in [Google AI Studio](https://aistudio.google.com/app/apikey).
+
+Password reset uses the configured SMTP server to email a single-use link that expires after 30 minutes. Configure `PUBLIC_BASE_URL`, `SMTP_HOST`, and `SMTP_FROM_EMAIL`; add SMTP credentials if your provider requires authentication. For production, `PUBLIC_BASE_URL` must be the public HTTPS origin. Gmail users should use an app password, not their normal account password. Without valid mail settings, the reset form reports that email delivery is unavailable.
 
 The built-in secret is for local development only. Before deployment, configure a strong random `SECRET_KEY`; the app refuses to start in production without one. Production also requires `DB_FILE` and `RESOURCE_STORAGE_DIR` to be explicitly configured on persistent storage. Mount the persistent volume to contain both paths so accounts, messages, and uploaded files survive redeployments. Profile photos use `PROFILE_PHOTO_DIR` when configured; otherwise they are stored under `RESOURCE_STORAGE_DIR/profile_photos` in production.
 
@@ -106,6 +114,8 @@ The app sends notifications for new messages and session request creation or sta
 |---|---|---|
 | POST | `/register` | Validates input, rejects duplicate email, stores a password hash |
 | POST | `/login` | Starts a session, or `{ "error": "Invalid email or password" }` |
+| POST | `/password-reset/request` | Sends a rate-limited, single-use reset link without revealing whether the email has an account |
+| POST | `/password-reset/confirm` | Validates an unexpired reset token and updates the password |
 | GET | `/dashboard` | Protected; returns the logged-in user (no password hash) |
 | PUT | `/profile` | Updates the logged-in user's profile fields, phone number, and SMS consent |
 | GET | `/api/push/config` | Indicates whether browser push is configured and, if so, returns the public VAPID key |

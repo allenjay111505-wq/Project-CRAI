@@ -150,6 +150,8 @@ input[type="checkbox"]{width:18px;min-height:18px;accent-color:var(--blue)}
 .auth-form{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .auth-form label:first-of-type{margin-top:0}
 .auth-switch{margin:22px 0 0;text-align:center;color:var(--muted);font-size:.92rem}
+.auth-recovery-link{margin:6px 0 0;text-align:right;font-size:.84rem}
+.auth-form-status{min-height:1.3em;margin:10px 0 0;color:var(--muted);font-size:.84rem;line-height:1.5}
 .password-strength{margin:10px 0 14px;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#fbfdff,#f2f6fc)}
 .password-strength-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:9px;color:var(--muted);font-size:.78rem;font-weight:750}
 .password-strength-heading strong{color:var(--muted);font-size:.8rem;text-transform:capitalize}
@@ -278,6 +280,7 @@ input[type="checkbox"]{width:18px;min-height:18px;accent-color:var(--blue)}
 .profile-page-heading p:last-child{margin:0;color:var(--muted)}
 .profile-overview{display:grid;grid-template-columns:minmax(220px,.72fr) minmax(0,1.8fr);gap:18px;align-items:start}
 .profile-summary-card{display:flex;flex-direction:column;align-items:center;padding:26px 20px;text-align:center}
+.profile-sidebar-column{display:grid;gap:14px;min-width:0}
 .profile-avatar{width:128px;height:128px;border:4px solid white;border-radius:50%;background:#e8eef6;object-fit:cover;box-shadow:0 0 0 1px #dce5f0,0 10px 25px rgba(16,45,86,.12)}
 .profile-summary-card h2{margin:18px 0 3px;color:var(--navy);font-size:1.28rem}
 .profile-summary-email{max-width:100%;margin:0;color:var(--muted);font-size:.87rem;overflow-wrap:anywhere}
@@ -286,6 +289,33 @@ input[type="checkbox"]{width:18px;min-height:18px;accent-color:var(--blue)}
 .profile-photo-actions button{min-height:38px;padding:7px 12px;font-size:.84rem}
 .profile-avatar-status{min-height:1.3em;margin:10px 0 0;color:var(--muted);font-size:.79rem}
 .profile-details-card{padding:clamp(20px,3vw,30px)}
+.profile-effectiveness{overflow:hidden;padding:14px;border:1px solid #dce7f5;border-radius:20px;background:radial-gradient(circle at 100% 0,rgba(74,133,206,.13),transparent 42%),linear-gradient(145deg,#fff,#f6f9ff)}
+.profile-effectiveness-toggle{display:flex;width:100%;min-height:84px;align-items:center;gap:13px;padding:8px;border:0;border-radius:14px;color:var(--ink);background:transparent;text-align:left;cursor:pointer}
+.profile-effectiveness-toggle:hover{background:rgba(50,105,168,.06)}
+.profile-effectiveness-toggle:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}
+.profile-effectiveness-ring{position:relative;display:grid;width:76px;height:76px;flex:none;place-items:center}
+.profile-effectiveness-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.profile-effectiveness-ring circle{fill:none;stroke-width:7}
+.profile-effectiveness-ring-track{stroke:#e5edf5}
+.profile-effectiveness-ring-progress{stroke:#25a66a;stroke-linecap:round;stroke-dasharray:276.46;stroke-dashoffset:276.46;transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}
+.profile-effectiveness-value{position:relative;color:#16854c;font-size:1rem;font-weight:900;letter-spacing:-.04em}
+.profile-effectiveness-copy{display:grid;gap:4px;min-width:0}
+.profile-effectiveness-copy strong{color:var(--navy);font-size:.91rem}
+.profile-effectiveness-copy small{color:var(--muted);font-size:.73rem;line-height:1.4}
+.profile-effectiveness-chevron{margin-left:auto;color:var(--muted);font-size:1.15rem;transition:transform .28s ease}
+.profile-effectiveness-toggle[aria-expanded="true"] .profile-effectiveness-chevron{transform:rotate(180deg)}
+.profile-effectiveness-details{max-height:0;overflow:hidden;opacity:0;transform:translateY(-7px);transition:max-height .45s ease,opacity .28s ease,transform .28s ease}
+.profile-effectiveness-details.is-open{opacity:1;transform:translateY(0)}
+.profile-effectiveness-details-inner{padding:12px 6px 5px;border-top:1px solid #e3eaf4}
+.profile-effectiveness-count{margin:0 0 12px;color:var(--muted);font-size:.75rem}
+.profile-effectiveness-categories{display:grid;gap:12px}
+.profile-effectiveness-category{display:grid;gap:5px}
+.profile-effectiveness-category-heading{display:flex;justify-content:space-between;gap:8px;color:var(--ink);font-size:.72rem;font-weight:750}
+.profile-effectiveness-category-heading strong{color:#285b99;white-space:nowrap}
+.profile-effectiveness-category-description{margin:0;color:var(--muted);font-size:.68rem;line-height:1.4}
+.profile-effectiveness-track{height:6px;overflow:hidden;border-radius:99px;background:#e8edf4}
+.profile-effectiveness-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#38b779,#188c51);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.profile-effectiveness-empty{margin:0;color:var(--muted);font-size:.77rem;line-height:1.5}
 .profile-details-card h2{margin:0 0 18px;color:var(--navy)}
 .profile-details-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .profile-details-heading h2{margin:0}
@@ -296,12 +326,6 @@ input[type="checkbox"]{width:18px;min-height:18px;accent-color:var(--blue)}
 .profile-edit-grid label{min-width:0}
 .profile-edit-grid .profile-edit-checkbox{display:flex;align-items:flex-start;gap:9px;padding-top:22px;color:var(--ink);font-weight:650}
 .profile-edit-grid .profile-edit-checkbox input{width:18px;min-height:18px;flex:none;margin:2px 0 0;accent-color:var(--blue)}
-.notification-settings{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:20px;padding:16px;border:1px solid #e8edf4;border-radius:14px;background:#fbfcfe}
-.notification-settings h3{margin:0 0 4px;color:var(--navy);font-size:.92rem}
-.notification-settings p{margin:0;color:var(--muted);font-size:.82rem}
-.notification-settings-action{display:grid;justify-items:end;gap:4px}
-.notification-settings-action button{min-height:38px;padding:7px 12px;font-size:.82rem}
-.notification-settings-status{min-height:1.2em;margin:0;color:var(--muted);font-size:.76rem;text-align:right}
 .profile-edit-error{color:var(--error)}
 .profile-edit-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:12px}
 .profile-edit-actions button{min-height:39px;padding:7px 13px;font-size:.85rem}
@@ -759,16 +783,22 @@ input[type="checkbox"]{width:18px;min-height:18px;accent-color:var(--blue)}
 .tutor-effectiveness-heading h2{margin:0;color:var(--navy);font-size:1.15rem}
 .tutor-effectiveness-heading p{margin:5px 0 0;color:var(--muted);font-size:.86rem}
 .effectiveness-pill{flex:none;padding:7px 11px;border:1px solid #bce5cd;border-radius:99px;color:#237046;background:#effaf3;font-size:.72rem;font-weight:850;letter-spacing:.04em}
-.effectiveness-overview{display:flex;align-items:baseline;gap:10px;margin:18px 0 20px}
+.effectiveness-overview{display:flex;width:100%;align-items:baseline;gap:10px;margin:18px 0 20px;padding:0;border:0;color:inherit;background:transparent;text-align:left;font:inherit;cursor:pointer}
+.effectiveness-overview:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:5px;border-radius:8px}
+.effectiveness-overview::after{margin-left:8px;color:var(--muted);content:"⌄";transition:transform .28s ease}
+.effectiveness-overview[aria-expanded="true"]::after{transform:rotate(180deg)}
 .effectiveness-score{color:#16854c;font-size:clamp(2.2rem,6vw,3.5rem);font-weight:900;letter-spacing:-.06em;line-height:1}
 .effectiveness-score-caption{color:var(--muted);font-size:.86rem;font-weight:650}
 .effectiveness-count{margin-left:auto;color:var(--muted);font-size:.8rem}
 .effectiveness-breakdown{display:grid;gap:12px;padding-top:16px;border-top:1px solid #e3eaf4}
-.effectiveness-category{display:grid;gap:6px}
+.effectiveness-details{max-height:0;overflow:hidden;opacity:0;transform:translateY(-7px);transition:max-height .45s ease,opacity .28s ease,transform .28s ease}
+.effectiveness-details.is-open{opacity:1;transform:translateY(0)}
+.effectiveness-category{display:grid;gap:6px;opacity:0;transform:translateY(10px);transition:opacity .4s ease,transform .48s cubic-bezier(.2,.8,.2,1)}
+.effectiveness-category.is-visible{opacity:1;transform:translateY(0)}
 .effectiveness-category-heading{display:flex;justify-content:space-between;gap:12px;color:var(--ink);font-size:.82rem;font-weight:750}
 .effectiveness-category-heading strong{color:#285b99;white-space:nowrap}
 .effectiveness-track{height:8px;overflow:hidden;border-radius:99px;background:#e8edf4}
-.effectiveness-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#38b779,#188c51);transition:width .35s ease}
+.effectiveness-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#38b779,#188c51);transition:width .85s cubic-bezier(.2,.8,.2,1)}
 .effectiveness-empty{margin:16px 0 0;padding:14px;border:1px dashed #cad8e9;border-radius:13px;color:var(--muted);background:rgba(255,255,255,.65);font-size:.88rem}
 .session-room-participant-column{display:grid;align-content:start;gap:16px;min-width:0}
 .session-room-participant-column>.card{margin:0}
@@ -948,9 +978,6 @@ body.modal-open{overflow:hidden}
   .profile-details-grid{grid-template-columns:minmax(0,1fr)}
   .profile-edit-grid{grid-template-columns:minmax(0,1fr)}
   .profile-edit-grid .profile-edit-checkbox{padding-top:10px}
-  .notification-settings{align-items:flex-start;flex-direction:column}
-  .notification-settings-action{justify-items:start}
-  .notification-settings-status{text-align:left}
   .public-profile-overlay{align-items:start;padding:12px}
   .public-profile-modal{max-height:calc(100vh - 24px);padding:18px;border-radius:18px}
   .evaluation-dialog{max-height:calc(100dvh - 20px);border-radius:18px}
@@ -1068,7 +1095,6 @@ body.modal-open{overflow:hidden}
 :root[data-theme="dark"] .rail-card,:root[data-theme="night"] .rail-card,
 :root[data-theme="dark"] .rail-stat,:root[data-theme="night"] .rail-stat,
 :root[data-theme="dark"] .profile-detail,:root[data-theme="night"] .profile-detail,
-:root[data-theme="dark"] .notification-settings,:root[data-theme="night"] .notification-settings,
 :root[data-theme="dark"] .request-card,:root[data-theme="night"] .request-card,
 :root[data-theme="dark"] .session-request-form,:root[data-theme="night"] .session-request-form,
 :root[data-theme="dark"] .inbox-panel-header,:root[data-theme="night"] .inbox-panel-header,
@@ -1281,7 +1307,6 @@ input,select,textarea{border-radius:12px}
 .profile-avatar{box-shadow:0 0 0 6px color-mix(in srgb,var(--blue) 6%,var(--paper)),0 13px 30px rgba(16,45,86,.12)}
 .profile-details-card h2,.profile-details-heading h2{letter-spacing:-.025em}
 .profile-detail-group+.profile-detail-group{border-color:var(--line)}
-.notification-settings{border-radius:17px;background:linear-gradient(120deg,color-mix(in srgb,var(--canvas) 75%,var(--paper)),var(--paper))}
 .rail-card{padding:22px;border-radius:19px}
 .rail-stat{border-color:var(--line);border-radius:15px;background:color-mix(in srgb,var(--canvas) 65%,var(--paper))}
 .rail-tip-mark{border-radius:12px}
@@ -1455,8 +1480,29 @@ input[type="file"]:focus-visible{outline:3px solid rgba(227,179,65,.72);outline-
         <div class="err" data-for="lPass"></div>
         <label><input id="lShow" type="checkbox"> Show password</label>
         <div class="err" id="lErr" role="alert"></div>
+        <p class="auth-recovery-link"><button id="forgotPasswordButton" class="link" type="button">Forgot your password?</button></p>
         <button class="full">Log in</button>
         <p class="auth-switch">New to C.R.A.I.? <button type="button" class="link" id="toReg">Create an account</button></p>
+      </form>
+      <form id="forgotPasswordForm" class="auth-form hide" novalidate>
+        <label for="forgotPasswordEmail">Email address</label>
+        <input id="forgotPasswordEmail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com">
+        <div class="err" id="forgotPasswordEmailError" role="alert"></div>
+        <p id="forgotPasswordStatus" class="auth-form-status" role="status" aria-live="polite"></p>
+        <button id="sendPasswordResetButton" class="full" type="submit">Send reset link</button>
+        <p class="auth-switch">Remembered your password? <button id="forgotPasswordBack" class="link" type="button">Log in</button></p>
+      </form>
+      <form id="resetPasswordForm" class="auth-form hide" autocomplete="off" novalidate>
+        <label for="resetNewPassword">New password</label>
+        <input id="resetNewPassword" type="password" autocomplete="new-password" placeholder="Create a new password">
+        <div class="err" id="resetNewPasswordError" role="alert"></div>
+        <label for="resetConfirmPassword">Confirm new password</label>
+        <input id="resetConfirmPassword" type="password" autocomplete="new-password" placeholder="Enter the new password again">
+        <div class="err" id="resetConfirmPasswordError" role="alert"></div>
+        <p class="auth-form-status">Use at least 8 characters, including an uppercase letter, a number, and a symbol.</p>
+        <p id="resetPasswordStatus" class="auth-form-status" role="status" aria-live="polite"></p>
+        <button id="saveNewPasswordButton" class="full" type="submit">Update password</button>
+        <p class="auth-switch">Want to go back? <button id="resetPasswordBack" class="link" type="button">Log in</button></p>
       </form>
 
       <div id="notice" class="toast" role="status"></div>
@@ -1623,17 +1669,41 @@ input[type="file"]:focus-visible{outline:3px solid rgba(227,179,65,.72);outline-
         <p>View your personal and academic information.</p>
       </header>
       <div class="profile-overview">
-        <section class="card dashboard-page-card profile-summary-card">
-          <img id="profileAvatar" class="profile-avatar" src="/default-avatar.svg" alt="Default profile picture">
-          <h2 id="profileName"></h2>
-          <p id="profileEmail" class="profile-summary-email"></p>
-          <p class="profile-summary-id">Student No. <span id="profileStudentId"></span></p>
-          <div class="profile-photo-actions">
-            <button id="profileAvatarChange" class="ghost" type="button">Add photo</button>
-            <button id="profileAvatarRemove" class="ghost hide" type="button">Remove</button>
-          </div>
-          <p id="profileAvatarStatus" class="profile-avatar-status" role="status"></p>
-        </section>
+        <div class="profile-sidebar-column">
+          <section class="card dashboard-page-card profile-summary-card">
+            <img id="profileAvatar" class="profile-avatar" src="/default-avatar.svg" alt="Default profile picture">
+            <h2 id="profileName"></h2>
+            <p id="profileEmail" class="profile-summary-email"></p>
+            <p class="profile-summary-id">Student No. <span id="profileStudentId"></span></p>
+            <div class="profile-photo-actions">
+              <button id="profileAvatarChange" class="ghost" type="button">Add photo</button>
+              <button id="profileAvatarRemove" class="ghost hide" type="button">Remove</button>
+            </div>
+            <p id="profileAvatarStatus" class="profile-avatar-status" role="status"></p>
+          </section>
+          <section id="profileEffectiveness" class="profile-effectiveness hide" aria-label="Tutor effectiveness">
+            <button id="profileEffectivenessToggle" class="profile-effectiveness-toggle" type="button" aria-expanded="false" aria-controls="profileEffectivenessDetails">
+              <span class="profile-effectiveness-ring" aria-hidden="true">
+                <svg viewBox="0 0 100 100">
+                  <circle class="profile-effectiveness-ring-track" cx="50" cy="50" r="44"></circle>
+                  <circle id="profileEffectivenessRing" class="profile-effectiveness-ring-progress" cx="50" cy="50" r="44"></circle>
+                </svg>
+                <span id="profileEffectivenessScore" class="profile-effectiveness-value">—</span>
+              </span>
+              <span class="profile-effectiveness-copy">
+                <strong>Tutor effectiveness</strong>
+                <small id="profileEffectivenessHint">Awaiting learner feedback</small>
+              </span>
+              <span class="profile-effectiveness-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div id="profileEffectivenessDetails" class="profile-effectiveness-details" aria-hidden="true">
+              <div class="profile-effectiveness-details-inner">
+                <p id="profileEffectivenessCount" class="profile-effectiveness-count"></p>
+                <div id="profileEffectivenessCategories" class="profile-effectiveness-categories"></div>
+              </div>
+            </div>
+          </section>
+        </div>
         <section class="card dashboard-page-card profile-details-card">
           <div class="profile-details-heading">
             <h2>Personal Information</h2>
@@ -1680,16 +1750,6 @@ input[type="file"]:focus-visible{outline:3px solid rgba(227,179,65,.72);outline-
           </form>
         </section>
       </div>
-      <section class="notification-settings" aria-labelledby="notificationSettingsTitle">
-        <div>
-          <h3 id="notificationSettingsTitle">Browser notifications</h3>
-          <p>Get alerts for new messages and session request updates. Browser permission and server push setup are required.</p>
-        </div>
-        <div class="notification-settings-action">
-          <button id="pushNotificationsToggle" class="ghost" type="button">Enable notifications</button>
-          <p id="pushNotificationsStatus" class="notification-settings-status" role="status"></p>
-        </div>
-      </section>
       <section id="tutorProfileTableSection" class="card dashboard-page-card profile-tutor-table-card hide" aria-labelledby="tutorProfileTableTitle">
         <div class="profile-details-heading">
           <div>
@@ -2493,6 +2553,13 @@ const show = view => {
   ['auth', 'dashboard'].forEach(v => $(v).classList.toggle('hide', v !== view));
   if (wasHidden) animateView(target);
 };
+function showAuthenticationForm(formId, heading, subtitle) {
+  ['loginForm', 'forgotPasswordForm', 'resetPasswordForm'].forEach(id => {
+    $(id).classList.toggle('hide', id !== formId);
+  });
+  $('authHeading').textContent = heading;
+  $('authSubheading').textContent = subtitle;
+}
 let activeSessionConversation = null;
 let logoutReturnFocus = null;
 let registerReturnFocus = null;
@@ -2514,6 +2581,7 @@ let profilePhotoUploading = false;
 let learnerProfileReturnFocus = null;
 let currentUserId = null;
 let currentProfileData = null;
+let activePasswordResetToken = null;
 let currentTutorSubjects = [];
 let currentTutorAvailability = [];
 let currentTutorResources = [];
@@ -2625,99 +2693,6 @@ function connectRealtimeChat() {
   };
 }
 
-function base64UrlToBytes(value) {
-  const padded = value.replace(/-/g, '+').replace(/_/g, '/').padEnd(
-    Math.ceil(value.length / 4) * 4,
-    '='
-  );
-  return Uint8Array.from(atob(padded), character => character.charCodeAt(0));
-}
-
-async function refreshPushNotificationState() {
-  const button = $('pushNotificationsToggle');
-  const { ok, data } = await api('/api/push/subscription');
-  if (!ok) {
-    button.disabled = true;
-    $('pushNotificationsStatus').textContent = data.error || 'Could not load notification settings.';
-    return;
-  }
-  button.dataset.enabled = String(data.enabled);
-  if (data.enabled) {
-    button.disabled = false;
-    button.textContent = 'Disable notifications';
-    $('pushNotificationsStatus').textContent =
-      'Browser notifications are enabled. You can disable them here.';
-    return;
-  }
-  button.textContent = 'Enable notifications';
-  const { ok: configOk, data: config } = await api('/api/push/config');
-  if (!configOk || !config.configured) {
-    button.disabled = true;
-    $('pushNotificationsStatus').textContent =
-      'Push delivery is not configured on this server yet.';
-    return;
-  }
-  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-    button.disabled = true;
-    $('pushNotificationsStatus').textContent =
-      'This browser does not support push notifications.';
-    return;
-  }
-  button.disabled = false;
-  $('pushNotificationsStatus').textContent = 'Notifications are off for this device.';
-}
-
-async function togglePushNotifications() {
-  const button = $('pushNotificationsToggle');
-  button.disabled = true;
-  $('pushNotificationsStatus').textContent = 'Updating notification settings…';
-  try {
-    if (button.dataset.enabled === 'true') {
-      const { ok, data } = await api('/api/push/subscription', null, 'DELETE');
-      if (!ok) throw new Error(data.error || 'Could not disable notifications.');
-      const registration = 'serviceWorker' in navigator
-        ? await navigator.serviceWorker.getRegistration()
-        : null;
-      const currentSubscription = registration
-        ? await registration.pushManager.getSubscription()
-        : null;
-      if (currentSubscription) await currentSubscription.unsubscribe();
-    } else {
-      const { ok: configOk, data: config } = await api('/api/push/config');
-      if (!configOk || !config.configured) {
-        throw new Error('Push delivery is not configured on this server yet.');
-      }
-      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-        throw new Error('This browser does not support push notifications.');
-      }
-      const registration = await navigator.serviceWorker.register('/push-worker.js');
-      const currentSubscription = await registration.pushManager.getSubscription();
-      if (Notification.permission === 'denied') {
-        throw new Error('Notifications are blocked in this browser’s site settings.');
-      }
-      const permission = Notification.permission === 'granted'
-        ? 'granted'
-        : await Notification.requestPermission();
-      if (permission !== 'granted') throw new Error('Notification permission was not granted.');
-      const subscription = currentSubscription || await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: base64UrlToBytes(config.public_key)
-      });
-      const { ok, data } = await api(
-        '/api/push/subscription',
-        subscription.toJSON(),
-        'POST'
-      );
-      if (!ok) throw new Error(data.error || 'Could not enable notifications.');
-    }
-    await refreshPushNotificationState();
-  } catch (error) {
-    $('pushNotificationsStatus').textContent =
-      error instanceof Error ? error.message : 'Could not update notification settings.';
-  } finally {
-    button.disabled = false;
-  }
-}
 function openRegisterDialog() {
   if (!$('registerDialog').classList.contains('hide')) return;
   $('regForm').reset();
@@ -2753,6 +2728,29 @@ let tutorCalendarAvailability = [];
 let tutorCalendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
 async function route() {
+  const resetToken = new URLSearchParams(window.location.hash.slice(1)).get('reset_token');
+  if (resetToken) {
+    activePasswordResetToken = resetToken;
+    if (!$('dashboard').classList.contains('hide')) endAuthenticatedWorkspace();
+    clearLoginCredentials();
+    show('auth');
+    $('forgotPasswordStatus').textContent = '';
+    $('resetPasswordStatus').textContent = '';
+    showAuthenticationForm(
+      'resetPasswordForm',
+      'Choose a new password',
+      'Create a new password for your C.R.A.I. account.'
+    );
+    return;
+  }
+  if (activePasswordResetToken) {
+    activePasswordResetToken = null;
+    showAuthenticationForm(
+      'loginForm',
+      'Welcome back',
+      'Sign in to continue to your learning community.'
+    );
+  }
   const sessionRoomMatch = window.location.pathname.match(/^\/sessions\/(\d+)\/?$/);
   if (!sessionRoomMatch && activeSessionRoomTimer) {
     window.clearInterval(activeSessionRoomTimer);
@@ -2817,6 +2815,14 @@ async function route() {
   await refreshSessionRequestCount();
   updateAvatar(data.has_profile_photo);
   renderProfileDetails(data);
+  let effectiveness = data.effectiveness;
+  let effectivenessLoadFailed = false;
+  if (data.role !== 'learner' && effectiveness === undefined) {
+    const profileResponse = await api(`/api/tutors/${data.id}`);
+    effectiveness = profileResponse.data.effectiveness;
+    effectivenessLoadFailed = !profileResponse.ok || !effectiveness;
+  }
+  renderOwnTutorEffectiveness(effectiveness, data.role, effectivenessLoadFailed);
   $('tutorBox').classList.toggle('hide', data.role === 'learner');
   $('learnerBox').classList.toggle('hide', data.role === 'tutor');
   $('tutorProfileTableSection').classList.toggle('hide', data.role === 'learner');
@@ -2833,7 +2839,6 @@ async function route() {
   show('dashboard');
   startDashboardClock();
   connectRealtimeChat();
-  refreshPushNotificationState();
   if (sessionRoomMatch) {
     await loadSessionRoom(Number(sessionRoomMatch[1]));
     return;
@@ -2912,6 +2917,104 @@ function renderProfileDetails(data) {
       ['Session rate', rate]
     ]);
   }
+}
+
+function renderOwnTutorEffectiveness(summary, role, loadFailed = false) {
+  const widget = $('profileEffectiveness');
+  const toggle = $('profileEffectivenessToggle');
+  const details = $('profileEffectivenessDetails');
+  const ring = $('profileEffectivenessRing');
+  const scoreElement = $('profileEffectivenessScore');
+  const hint = $('profileEffectivenessHint');
+  const count = Number(summary?.evaluation_count || 0);
+  const hasScore = count > 0
+    && summary?.overall_percent !== null
+    && summary?.overall_percent !== undefined
+    && Number.isFinite(Number(summary.overall_percent));
+  const score = hasScore ? Math.max(0, Math.min(100, Number(summary.overall_percent))) : 0;
+
+  widget.classList.toggle('hide', role === 'learner');
+  toggle.setAttribute('aria-expanded', 'false');
+  details.setAttribute('aria-hidden', 'true');
+  details.classList.remove('is-open');
+  details.style.maxHeight = '0px';
+  ring.style.strokeDashoffset = '276.46';
+  scoreElement.textContent = hasScore ? `${score.toFixed(1)}%` : '—';
+  hint.textContent = loadFailed
+    ? 'Could not load feedback · refresh to retry'
+    : hasScore
+      ? `${count} learner evaluation${count === 1 ? '' : 's'} · click to view breakdown`
+      : 'Awaiting learner feedback';
+
+  $('profileEffectivenessCount').textContent = hasScore
+    ? `${count} completed session evaluation${count === 1 ? '' : 's'}`
+    : '';
+  const categories = $('profileEffectivenessCategories');
+  categories.replaceChildren();
+
+  if (!hasScore) {
+    const empty = document.createElement('p');
+    empty.className = 'profile-effectiveness-empty';
+    empty.textContent = loadFailed
+      ? 'Could not load effectiveness details. Refresh the page to try again.'
+      : 'Effectiveness details will appear here after learners submit session evaluations.';
+    categories.append(empty);
+  } else {
+    (summary.categories || []).forEach(category => {
+      const row = document.createElement('section');
+      row.className = 'profile-effectiveness-category';
+      const heading = document.createElement('div');
+      heading.className = 'profile-effectiveness-category-heading';
+      const label = document.createElement('span');
+      label.textContent = category.label;
+      const percentage = Number.isFinite(Number(category.percentage))
+        ? Math.max(0, Math.min(100, Number(category.percentage)))
+        : 0;
+      const value = document.createElement('strong');
+      value.textContent = `${percentage.toFixed(1)}%`;
+      heading.append(label, value);
+      row.append(heading);
+
+      if (category.description) {
+        const description = document.createElement('p');
+        description.className = 'profile-effectiveness-category-description';
+        description.textContent = category.description;
+        row.append(description);
+      }
+
+      const track = document.createElement('div');
+      track.className = 'profile-effectiveness-track';
+      track.setAttribute('role', 'img');
+      track.setAttribute('aria-label', `${category.label}: ${percentage.toFixed(1)} percent`);
+      const fill = document.createElement('span');
+      fill.dataset.percentage = String(percentage);
+      track.append(fill);
+      row.append(track);
+      categories.append(row);
+    });
+  }
+
+  requestAnimationFrame(() => {
+    ring.style.strokeDashoffset = String(276.46 * (1 - score / 100));
+  });
+
+  toggle.onclick = () => {
+    const expanded = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!expanded));
+    details.setAttribute('aria-hidden', String(expanded));
+    details.classList.toggle('is-open', !expanded);
+    if (expanded) {
+      details.style.maxHeight = '0px';
+      return;
+    }
+
+    details.style.maxHeight = `${details.scrollHeight}px`;
+    requestAnimationFrame(() => {
+      categories.querySelectorAll('.profile-effectiveness-track span').forEach(fill => {
+        fill.style.width = `${fill.dataset.percentage}%`;
+      });
+    });
+  };
 }
 
 function renderTutorProfileTable() {
@@ -4641,11 +4744,16 @@ function renderTutorEffectiveness(summary, contentId, badgeId) {
   }
   const score = Number(summary.overall_percent);
   badge.textContent = score >= 90 ? 'Highly rated' : score >= 80 ? 'Strong feedback' : 'Growing together';
-  const overview = document.createElement('div');
+  const overview = document.createElement('button');
   overview.className = 'effectiveness-overview';
   const scoreElement = document.createElement('strong');
   scoreElement.className = 'effectiveness-score';
   scoreElement.textContent = `${score.toFixed(1)}%`;
+  overview.type = 'button';
+  overview.setAttribute('aria-expanded', 'false');
+  overview.setAttribute('aria-controls', `${contentId}Details`);
+  overview.setAttribute('aria-label', `Tutor effectiveness ${score.toFixed(1)} percent. Show detailed ratings.`);
+  overview.title = 'Click to view detailed ratings';
   const caption = document.createElement('span');
   caption.className = 'effectiveness-score-caption';
   caption.textContent = 'overall effectiveness';
@@ -4653,11 +4761,17 @@ function renderTutorEffectiveness(summary, contentId, badgeId) {
   countLabel.className = 'effectiveness-count';
   countLabel.textContent = `${count} evaluation${count === 1 ? '' : 's'}`;
   overview.append(scoreElement, caption, countLabel);
+  const details = document.createElement('div');
+  details.id = `${contentId}Details`;
+  details.className = 'effectiveness-details';
+  details.setAttribute('aria-hidden', 'true');
   const breakdown = document.createElement('div');
   breakdown.className = 'effectiveness-breakdown';
+  const animatedCategories = [];
   (summary.categories || []).forEach(category => {
     const row = document.createElement('div');
     row.className = 'effectiveness-category';
+    row.style.transitionDelay = `${animatedCategories.length * 65}ms`;
     const heading = document.createElement('div');
     heading.className = 'effectiveness-category-heading';
     const label = document.createElement('span');
@@ -4671,12 +4785,42 @@ function renderTutorEffectiveness(summary, contentId, badgeId) {
     track.setAttribute('role', 'img');
     track.setAttribute('aria-label', `${category.label}: ${percentage.toFixed(1)} percent`);
     const fill = document.createElement('span');
-    fill.style.width = `${Math.max(0, Math.min(100, percentage))}%`;
+    const fillWidth = `${Math.max(0, Math.min(100, percentage))}%`;
+    fill.style.width = '0%';
     track.append(fill);
     row.append(heading, track);
     breakdown.append(row);
+    animatedCategories.push({ row, fill, fillWidth });
   });
-  content.append(overview, breakdown);
+  details.append(breakdown);
+  content.append(overview, details);
+
+  overview.addEventListener('click', () => {
+    const expanded = overview.getAttribute('aria-expanded') === 'true';
+    overview.setAttribute('aria-expanded', String(!expanded));
+    overview.setAttribute(
+      'aria-label',
+      `Tutor effectiveness ${score.toFixed(1)} percent. ${expanded ? 'Show' : 'Hide'} detailed ratings.`
+    );
+    details.setAttribute('aria-hidden', String(expanded));
+    details.classList.toggle('is-open', !expanded);
+    if (expanded) {
+      details.style.maxHeight = '0px';
+      animatedCategories.forEach(({ row, fill }) => {
+        row.classList.remove('is-visible');
+        fill.style.width = '0%';
+      });
+      return;
+    }
+
+    details.style.maxHeight = `${details.scrollHeight}px`;
+    requestAnimationFrame(() => {
+      animatedCategories.forEach(({ row, fill, fillWidth }) => {
+        row.classList.add('is-visible');
+        fill.style.width = fillWidth;
+      });
+    });
+  });
 }
 
 function formatMessageTime(value) {
@@ -6589,6 +6733,113 @@ const toggleSignupPassword = (inputId, buttonId) => {
 $('rPassShow').onclick = () => toggleSignupPassword('rPass', 'rPassShow');
 $('rPass2Show').onclick = () => toggleSignupPassword('rPass2', 'rPass2Show');
 
+$('forgotPasswordButton').onclick = () => {
+  const email = $('lEmail').value.trim();
+  $('forgotPasswordForm').reset();
+  $('forgotPasswordEmail').value = email;
+  $('lPass').value = '';
+  $('lShow').checked = false;
+  $('lPass').type = 'password';
+  $('lErr').textContent = '';
+  $('forgotPasswordEmailError').textContent = '';
+  $('forgotPasswordStatus').textContent = '';
+  $('notice').textContent = '';
+  showAuthenticationForm(
+    'forgotPasswordForm',
+    'Reset your password',
+    'Enter the email address associated with your account.'
+  );
+  $('forgotPasswordEmail').focus();
+};
+
+$('forgotPasswordBack').onclick = () => {
+  $('lEmail').value = $('forgotPasswordEmail').value.trim();
+  showAuthenticationForm(
+    'loginForm',
+    'Welcome back',
+    'Sign in to continue to your learning community.'
+  );
+  $('lEmail').focus();
+};
+
+$('forgotPasswordForm').onsubmit = async event => {
+  event.preventDefault();
+  const email = $('forgotPasswordEmail').value.trim();
+  $('forgotPasswordEmailError').textContent = '';
+  $('forgotPasswordStatus').textContent = '';
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    $('forgotPasswordEmailError').textContent = 'Enter a valid email address.';
+    return;
+  }
+
+  const button = $('sendPasswordResetButton');
+  button.disabled = true;
+  const { ok, data } = await api('/password-reset/request', { email });
+  button.disabled = false;
+  $('forgotPasswordStatus').textContent = ok
+    ? data.message
+    : data.error || 'Could not request a password reset.';
+};
+
+$('resetPasswordBack').onclick = () => {
+  activePasswordResetToken = null;
+  window.history.replaceState({}, '', '/');
+  $('resetPasswordForm').reset();
+  clearLoginCredentials();
+  showAuthenticationForm(
+    'loginForm',
+    'Welcome back',
+    'Sign in to continue to your learning community.'
+  );
+};
+
+$('resetPasswordForm').onsubmit = async event => {
+  event.preventDefault();
+  const password = $('resetNewPassword').value;
+  const confirmation = $('resetConfirmPassword').value;
+  $('resetNewPasswordError').textContent = '';
+  $('resetConfirmPasswordError').textContent = '';
+  $('resetPasswordStatus').textContent = '';
+  const passwordRules = getPasswordRules(password);
+  if (!Object.values(passwordRules).every(Boolean)) {
+    $('resetNewPasswordError').textContent =
+      'Use at least 8 characters, including an uppercase letter, a number, and a symbol.';
+    return;
+  }
+  if (password !== confirmation) {
+    $('resetConfirmPasswordError').textContent = 'Passwords do not match.';
+    return;
+  }
+  if (!activePasswordResetToken) {
+    $('resetPasswordStatus').textContent = 'This reset link is invalid. Request a new one.';
+    return;
+  }
+
+  const button = $('saveNewPasswordButton');
+  button.disabled = true;
+  const { ok, data } = await api('/password-reset/confirm', {
+    token: activePasswordResetToken,
+    password
+  });
+  button.disabled = false;
+  if (!ok) {
+    $('resetPasswordStatus').textContent =
+      data.error || 'Could not update your password. Request a new reset link.';
+    return;
+  }
+
+  activePasswordResetToken = null;
+  window.history.replaceState({}, '', '/');
+  $('resetPasswordForm').reset();
+  showAuthenticationForm(
+    'loginForm',
+    'Welcome back',
+    'Sign in with your new password.'
+  );
+  $('notice').textContent = data.message;
+  $('lEmail').focus();
+};
+
 $('loginForm').onsubmit = async e => {
   e.preventDefault();
   const email = $('lEmail').value.trim(), password = $('lPass').value;
@@ -6750,7 +7001,6 @@ $('logoutConfirmSubmit').onclick = confirmLogout;
 $('logoutConfirmDialog').onclick = event => {
   if (event.target === $('logoutConfirmDialog')) closeLogoutConfirmation();
 };
-$('pushNotificationsToggle').onclick = togglePushNotifications;
 document.querySelectorAll('.soon').forEach(b => b.onclick = () => { $('soonMsg').textContent = '"' + b.textContent + '" arrives in a later sprint.'; });
 
 // Re-check session on back/forward navigation so a logged-out user can't see the dashboard

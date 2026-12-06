@@ -201,3 +201,18 @@ CREATE TABLE IF NOT EXISTS session_quiz_runs (
 );
 CREATE INDEX IF NOT EXISTS idx_session_quiz_runs_session
   ON session_quiz_runs (session_request_id, created_at);
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+  token_hash TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_user
+  ON password_reset_tokens (user_id);
+CREATE TABLE IF NOT EXISTS password_reset_attempts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_password_reset_attempts_email_time
+  ON password_reset_attempts (email_hash, created_at);

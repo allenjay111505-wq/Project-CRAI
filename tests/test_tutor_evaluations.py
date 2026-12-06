@@ -62,6 +62,14 @@ class TutorEvaluationTestCase(unittest.TestCase):
         self.assertFalse(evaluation["submitted"])
         self.assertEqual(len(evaluation["categories"]), len(EVALUATION_CATEGORIES))
 
+    def test_tutor_dashboard_includes_aggregate_effectiveness(self):
+        response = self.tutor.get("/dashboard")
+        self.assertEqual(response.status_code, 200)
+        summary = response.get_json()["effectiveness"]
+        self.assertEqual(summary["evaluation_count"], 0)
+        self.assertIsNone(summary["overall_percent"])
+        self.assertEqual(len(summary["categories"]), len(EVALUATION_CATEGORIES))
+
     def test_learner_can_submit_evaluation_before_scheduled_time(self):
         ratings = {
             f"{category['key']}_{index}": 5
@@ -73,6 +81,9 @@ class TutorEvaluationTestCase(unittest.TestCase):
             json={"ratings": ratings},
         )
         self.assertEqual(response.status_code, 201)
+        summary = self.tutor.get("/dashboard").get_json()["effectiveness"]
+        self.assertEqual(summary["evaluation_count"], 1)
+        self.assertEqual(summary["overall_percent"], 100)
         self.assertTrue(
             self.learner.get(
                 f"/api/session-requests/{self.request_id}/evaluation"

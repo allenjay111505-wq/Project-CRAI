@@ -21,5 +21,17 @@ services:
         value: /var/data/resources
       - key: PROFILE_PHOTO_DIR
         value: /var/data/profile_photos
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM_EMAIL
+        sync: false
       - key: GEMINI_API_KEY
         sync: false

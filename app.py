@@ -6,11 +6,15 @@ import json
 import math
 import os
 import re
+import secrets
+import smtplib
 import sqlite3
+import ssl
 from threading import Thread
 import uuid
 from datetime import datetime, timedelta, timezone
-from urllib.parse import urlsplit
+from email.message import EmailMessage
+from urllib.parse import quote, urlsplit
 
 from dotenv import load_dotenv
 
@@ -101,10 +105,103 @@ PROFILE_PHOTO_TYPES = {
 }
 MAX_MESSAGE_LENGTH = 2000
 MAX_CHAT_IMAGE_BYTES = 4 * 1024 * 1024
+PASSWORD_RESET_TOKEN_LIFETIME = timedelta(minutes=30)
+PASSWORD_RESET_EMAIL_LIMIT_PER_HOUR = 3
 
 
 def fail(code, msg):
     return jsonify(error=msg), code
+
+
+def password_meets_policy(password):
+    return (
+        len(password) >= 8
+        and bool(re.search(r"[A-Z]", password))
+        and bool(re.search(r"[0-9]", password))
+        and bool(re.search(r"[^A-Za-z0-9\s]", password))
+    )
+
+
+def password_reset_email_config():
+    smtp_host = os.environ.get("SMTP_HOST", "").strip()
+    smtp_username = os.environ.get("SMTP_USERNAME", "").strip()
+    smtp_password = os.environ.get("SMTP_PASSWORD", "")
+    from_email = os.environ.get("SMTP_FROM_EMAIL", "").strip()
+    base_url = os.environ.get("PUBLIC_BASE_URL", "").strip().rstrip("/")
+    if not base_url and APP_ENV != "production":
+        base_url = request.url_root.rstrip("/")
+    if not all((smtp_host, from_email, base_url)):
+        return None
+    if bool(smtp_username) != bool(smtp_password):
+        return None
+    if not EMAIL_RE.fullmatch(from_email) or any(
+        character in smtp_host for character in "\r\n"
+    ):
+        return None
+    try:
+        smtp_port = int(os.environ.get("SMTP_PORT", "587"))
+        parsed_base_url = urlsplit(base_url)
+    except ValueError:
+        return None
+    if not 1 <= smtp_port <= 65535:
+        return None
+    if (
+        parsed_base_url.scheme not in ("http", "https")
+        or not parsed_base_url.netloc
+        or parsed_base_url.path not in ("", "/")
+        or parsed_base_url.query
+        or parsed_base_url.fragment
+        or parsed_base_url.username
+        or parsed_base_url.password
+        or (APP_ENV == "production" and parsed_base_url.scheme != "https")
+    ):
+        return None
+    return {
+        "host": smtp_host,
+        "port": smtp_port,
+        "username": smtp_username,
+        "password": smtp_password,
+        "from_email": from_email,
+        "base_url": base_url,
+    }
+
+
+def send_password_reset_email(recipient, reset_url, mail_config):
+    message = EmailMessage()
+    message["Subject"] = "Reset your C.R.A.I. password"
+    message["From"] = mail_config["from_email"]
+    message["To"] = recipient
+    message.set_content(
+        "A password reset was requested for this email address.\n\n"
+        "If it belongs to a C.R.A.I. account, use the link below within 30 minutes "
+        "to choose a new password:\n"
+        f"{reset_url}\n\n"
+        "If you did not request this, or do not have a C.R.A.I. account, you can "
+        "ignore this email."
+    )
+    tls_context = ssl.create_default_context()
+    if mail_config["port"] == 465:
+        with smtplib.SMTP_SSL(
+            mail_config["host"],
+            mail_config["port"],
+            timeout=10,
+            context=tls_context,
+        ) as server:
+            if mail_config["username"]:
+                server.login(mail_config["username"], mail_config["password"])
+            refused = server.send_message(message)
+    else:
+        with smtplib.SMTP(
+            mail_config["host"], mail_config["port"], timeout=10
+        ) as server:
+            server.ehlo()
+            server.starttls(context=tls_context)
+            server.ehlo()
+            if mail_config["username"]:
+                server.login(mail_config["username"], mail_config["password"])
+            refused = server.send_message(message)
+    if refused:
+        raise smtplib.SMTPRecipientsRefused(refused)
 
 
 def require_tutor():
@@ -397,12 +494,7 @@ def register():
     if not EMAIL_RE.match(email):
         return fail(400, "Invalid email format")
     password = str(d["password"])
-    if (
-        len(password) < 8
-        or not re.search(r"[A-Z]", password)
-        or not re.search(r"[0-9]", password)
-        or not re.search(r"[^A-Za-z0-9\s]", password)
-    ):
+    if not password_meets_policy(password):
         return fail(
             400,
             "Password must be 8+ characters and include an uppercase letter, a number, and a special character",
@@ -450,6 +542,151 @@ def login():
     return jsonify(message="Logged in")
 
 
+@app.post("/password-reset/request")
+def request_password_reset():
+    data = request.get_json(silent=True) or {}
+    email = str(data.get("email", "")).strip().lower()
+    if len(email) > 254 or not EMAIL_RE.fullmatch(email):
+        return fail(400, "Enter a valid email address")
+
+    mail_config = password_reset_email_config()
+    if not mail_config:
+        app.logger.error("Password reset email configuration is incomplete")
+        return fail(
+            503,
+            "Password reset email is not configured. Please contact the system administrator.",
+        )
+
+    now = datetime.now(timezone.utc)
+    now_text = now.isoformat(timespec="seconds")
+    window_start = (now - timedelta(hours=1)).isoformat(timespec="seconds")
+    cleanup_before = (now - timedelta(days=1)).isoformat(timespec="seconds")
+    email_hash = hmac.new(
+        app.secret_key.encode("utf-8"),
+        b"password-reset:" + email.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    token = secrets.token_urlsafe(32)
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    conn = get_db()
+    user_id = None
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        conn.execute(
+            "DELETE FROM password_reset_attempts WHERE created_at < ?",
+            (cleanup_before,),
+        )
+        conn.execute(
+            "DELETE FROM password_reset_tokens WHERE expires_at <= ?",
+            (now_text,),
+        )
+        attempts = conn.execute(
+            """SELECT COUNT(*) AS count FROM password_reset_attempts
+               WHERE email_hash = ? AND created_at >= ?""",
+            (email_hash, window_start),
+        ).fetchone()["count"]
+        if attempts >= PASSWORD_RESET_EMAIL_LIMIT_PER_HOUR:
+            conn.rollback()
+            return fail(429, "Too many reset requests. Please try again later.")
+        conn.execute(
+            "INSERT INTO password_reset_attempts (email_hash, created_at) VALUES (?, ?)",
+            (email_hash, now_text),
+        )
+        user = conn.execute(
+            "SELECT id FROM users WHERE email = ?", (email,)
+        ).fetchone()
+        if user:
+            user_id = user["id"]
+            conn.execute(
+                "DELETE FROM password_reset_tokens WHERE user_id = ?", (user_id,)
+            )
+            conn.execute(
+                """INSERT INTO password_reset_tokens
+                   (token_hash, user_id, expires_at, created_at)
+                   VALUES (?, ?, ?, ?)""",
+                (
+                    token_hash,
+                    user_id,
+                    (now + PASSWORD_RESET_TOKEN_LIFETIME).isoformat(timespec="seconds"),
+                    now_text,
+                ),
+            )
+        conn.commit()
+    finally:
+        conn.close()
+
+    reset_url = (
+        f"{mail_config['base_url']}/#reset_token={quote(token, safe='')}"
+    )
+    try:
+        send_password_reset_email(email, reset_url, mail_config)
+    except (OSError, smtplib.SMTPException, ValueError):
+        if user_id is not None:
+            conn = get_db()
+            try:
+                conn.execute(
+                    "DELETE FROM password_reset_tokens WHERE token_hash = ?",
+                    (token_hash,),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+        app.logger.exception("Password reset email delivery failed")
+        return fail(
+            503,
+            "Could not send a password reset email right now. Please try again later.",
+        )
+    response = jsonify(
+        message="If an account exists for this address, a password reset email has been sent."
+    )
+    response.status_code = 202
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.post("/password-reset/confirm")
+def confirm_password_reset():
+    data = request.get_json(silent=True) or {}
+    token = str(data.get("token", "")).strip()
+    password = str(data.get("password", ""))
+    if not token or len(token) > 128:
+        return fail(400, "This reset link is invalid or expired. Request a new one.")
+    if not password_meets_policy(password):
+        return fail(
+            400,
+            "Password must be 8+ characters and include an uppercase letter, a number, and a special character",
+        )
+
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    now_text = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    conn = get_db()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        reset = conn.execute(
+            """SELECT user_id FROM password_reset_tokens
+               WHERE token_hash = ? AND expires_at > ?""",
+            (token_hash, now_text),
+        ).fetchone()
+        if not reset:
+            conn.rollback()
+            return fail(400, "This reset link is invalid or expired. Request a new one.")
+        conn.execute(
+            "UPDATE users SET password_hash = ? WHERE id = ?",
+            (generate_password_hash(password), reset["user_id"]),
+        )
+        conn.execute(
+            "DELETE FROM password_reset_tokens WHERE user_id = ?",
+            (reset["user_id"],),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    session.clear()
+    response = jsonify(message="Password updated. You can now sign in.")
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.get("/dashboard")
 def dashboard():
     uid = session.get("uid")
@@ -484,6 +721,7 @@ def dashboard():
         user_data["has_rate_configured"] = conn.execute(
             "SELECT 1 FROM tutor_rates WHERE tutor_id = ?", (uid,)
         ).fetchone() is not None
+        user_data["effectiveness"] = effectiveness_summary(conn, uid)
     conn.close()
     resp = jsonify(user_data)
     resp.headers["Cache-Control"] = "no-store"
