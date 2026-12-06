@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: crai
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --worker-class gthread --workers 1 --threads 100 app:app
+    healthCheckPath: /
+    disk:
+      name: crai-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DB_FILE
+        value: /var/data/crai.db
+      - key: RESOURCE_STORAGE_DIR
+        value: /var/data/resources
+      - key: PROFILE_PHOTO_DIR
+        value: /var/data/profile_photos
+      - key: GEMINI_API_KEY
+        sync: false

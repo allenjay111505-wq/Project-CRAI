@@ -48,6 +48,15 @@ elif APP_ENV == "production":
     )
 else:
     resource_storage_dir = os.path.join(os.path.dirname(__file__), "uploads", "resources")
+profile_photo_dir = os.environ.get("PROFILE_PHOTO_DIR", "").strip()
+if profile_photo_dir:
+    profile_photo_dir = os.path.abspath(profile_photo_dir)
+elif APP_ENV == "production":
+    profile_photo_dir = os.path.join(resource_storage_dir, "profile_photos")
+else:
+    profile_photo_dir = os.path.join(
+        os.path.dirname(__file__), "uploads", "profile_photos"
+    )
 if APP_ENV == "production" and not os.environ.get("DB_FILE", "").strip():
     raise RuntimeError("DB_FILE must point to persistent storage when APP_ENV=production")
 app.secret_key = secret_key
@@ -57,7 +66,7 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=APP_ENV == "production",
     MAX_CONTENT_LENGTH=5 * 1024 * 1024 + 64 * 1024,
-    PROFILE_PHOTO_DIR=os.path.join(os.path.dirname(__file__), "uploads", "profile_photos"),
+    PROFILE_PHOTO_DIR=profile_photo_dir,
     RESOURCE_STORAGE_DIR=resource_storage_dir,
 )
 static_directory = os.path.realpath(app.static_folder)

@@ -23,6 +23,7 @@ MAX_FOCUS_EVENTS_PER_REQUEST = 30
 MAX_FOCUS_EVENTS_PER_ATTEMPT = 300
 GEMINI_503_RETRIES = 3
 GEMINI_RETRY_DELAYS = (2, 4, 8)
+GEMINI_REQUEST_TIMEOUT_SECONDS = 120
 GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
 STORAGE_KEY_RE = re.compile(r"^[0-9a-f]{32}\.(?:txt|md|pdf|docx)$")
 
@@ -254,7 +255,9 @@ def generate_questions(source_text, multiple_choice_count, identification_count)
             )
             for attempt in range(GEMINI_503_RETRIES + 1):
                 try:
-                    with urlopen(provider_request, timeout=45) as response:
+                    with urlopen(
+                        provider_request, timeout=GEMINI_REQUEST_TIMEOUT_SECONDS
+                    ) as response:
                         provider_payload = json.loads(response.read(1024 * 1024 + 1))
                     last_overload = None
                     break

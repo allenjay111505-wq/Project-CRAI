@@ -36,6 +36,7 @@ Sample logins after seeding (password `password123`): `ana@example.com` (tutor),
 | `SECRET_KEY` | Development-only key | Signs the session cookie. Required when `APP_ENV=production`; keep it private |
 | `DB_FILE` | `./crai.db` | SQLite file path |
 | `RESOURCE_STORAGE_DIR` | `./uploads/resources` | Private resource upload directory. Required to point to persistent storage in production and must not be under `public/` |
+| `PROFILE_PHOTO_DIR` | `./uploads/profile_photos` in development; defaults to `RESOURCE_STORAGE_DIR/profile_photos` in production | Profile photo directory; use persistent storage in production |
 | `GEMINI_API_KEY` | unset | Server-side Google Gemini API key. Quiz generation returns unavailable when unset |
 | `GEMINI_MODEL` | `gemini-3.8-flash` | Gemini model name used by the server |
 | `GEMINI_FALLBACK_MODEL` | `gemini-3.5-flash-lite` | Used if the primary model remains overloaded after retries |
@@ -52,9 +53,9 @@ Sample logins after seeding (password `password123`): `ana@example.com` (tutor),
 
 For local Gemini setup, copy `.env.example` to `.env`, then set `GEMINI_API_KEY` in `.env`. The server loads this file at startup. `.env` is excluded from Git; keep the key there and never put it in browser code or commit it. Restart the app after changing the key. Create or manage a key in [Google AI Studio](https://aistudio.google.com/app/apikey).
 
-The built-in secret is for local development only. Before deployment, configure a strong random `SECRET_KEY`; the app refuses to start in production without one. Production also requires `DB_FILE` and `RESOURCE_STORAGE_DIR` to be explicitly configured on persistent storage. Mount the persistent volume to contain both paths so accounts, messages, and uploaded files survive redeployments.
+The built-in secret is for local development only. Before deployment, configure a strong random `SECRET_KEY`; the app refuses to start in production without one. Production also requires `DB_FILE` and `RESOURCE_STORAGE_DIR` to be explicitly configured on persistent storage. Mount the persistent volume to contain both paths so accounts, messages, and uploaded files survive redeployments. Profile photos use `PROFILE_PHOTO_DIR` when configured; otherwise they are stored under `RESOURCE_STORAGE_DIR/profile_photos` in production.
 
-Profile photos are stored locally in `uploads/profile_photos/` and excluded from Git. Mount persistent storage for this directory as well if uploaded profile photos must survive restarts.
+In development, profile photos are stored locally in `uploads/profile_photos/` and excluded from Git. In production, store them on the same persistent volume as the database and resources.
 
 ## Tutor resources and quizzes
 
@@ -76,7 +77,18 @@ Video calls are offered only for accepted session requests. The browser requests
 
 Production calls require HTTPS/WSS. WebRTC connectivity depends on the participants’ networks and ICE configuration; peer-to-peer calls will not work across every network. Configure `STUN_URLS` and a TURN service using `TURN_URLS` plus a compatible Coturn REST `TURN_SHARED_SECRET` for reliable connectivity. TURN credentials are short-lived but are necessarily provided to authorized browsers. No STUN or TURN service is enabled by default.
 
-The chat and call WebSocket registries are process-local. Run one app process/instance for this implementation; multiple workers or instances require shared pub/sub signaling. Use a production WSGI server that supports Flask-Sock, with enough threads for expected concurrent WebSocket connections (for example, on Linux: `gunicorn --workers 1 --threads 100 app:app`). Keep WebSocket connections on HTTPS/WSS and configure the host/proxy to pass upgrades.
+The chat and call WebSocket registries are process-local. Run one app process/instance for this implementation; multiple workers or instances require shared pub/sub signaling. Use a production WSGI server that supports Flask-Sock, with enough threads for expected concurrent WebSocket connections (for example: `gunicorn --bind 0.0.0.0:$PORT --worker-class gthread --workers 1 --threads 100 app:app`). Keep WebSocket connections on HTTPS/WSS and configure the host/proxy to pass upgrades.
+
+## Deploy to Render
+
+The repository includes a `render.yaml` Blueprint for a single-instance Python web service with HTTPS/WebSocket support and a persistent disk for the SQLite database and uploaded files. Render requires a paid web-service plan to attach a persistent disk; review the plan and disk charges in your Render account before creating the service. This single-instance setup matches the app's process-local WebSocket registries and SQLite storage.
+
+1. Push the project repository to a Git provider account you control, without `.env`, `crai.db`, or uploaded files. They are excluded by `.gitignore`; do not add them to the repository.
+2. In Render, create a new Blueprint from your repository and review the service plan, persistent disk, and generated `SECRET_KEY` before applying it.
+3. If you want Gemini quiz generation, add `GEMINI_API_KEY` in the Render service's environment settings. Do not put it in `render.yaml`, source code, or browser code.
+4. Deploy and test registration, login, tutoring requests, uploads, chat, and calls using the generated HTTPS URL. WebRTC calls across restrictive networks may also need a separately configured TURN service.
+
+The deployed database starts empty; local accounts and data are not deployed. Keep a separate backup of important production data. A persistent disk protects files across deploys and restarts, but it does not replace a tested backup/restore process.
 
 ## Optional live chat and notifications
 

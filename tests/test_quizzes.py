@@ -197,6 +197,14 @@ class QuizTestCase(unittest.TestCase):
         self.assertEqual(provider.call_count, 2)
         wait.assert_called_once()
 
+    def test_generation_allows_longer_provider_response(self):
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}), patch(
+            "quizzes.urlopen", return_value=self.provider_response()
+        ) as provider:
+            generated = self.generate()
+        self.assertEqual(generated.status_code, 201)
+        self.assertEqual(provider.call_args.kwargs["timeout"], 120)
+
     def test_generation_falls_back_after_primary_model_remains_overloaded(self):
         overloaded = HTTPError(
             "https://generativelanguage.googleapis.com/",
