@@ -1327,7 +1327,9 @@ input,select,textarea{border-radius:12px}
 .tutor-calendar-weekdays,.tutor-calendar-grid{min-width:700px}
 .tutor-calendar-day{min-height:132px;transition:background .15s ease}
 .tutor-calendar-day:not(.calendar-empty):hover{background:color-mix(in srgb,var(--blue) 4%,var(--paper))}
+.tutor-calendar-day.today,.tutor-calendar-day.today:hover{background:color-mix(in srgb,var(--blue) 14%,var(--paper))}
 .tutor-calendar-date{display:inline-grid;min-width:27px;min-height:27px;place-items:center;border-radius:9px}
+.tutor-calendar-day.today .tutor-calendar-date{color:var(--navy-deep);background:color-mix(in srgb,var(--blue) 32%,var(--paper));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--blue) 64%,var(--paper));font-weight:900}
 .tutor-calendar-event,.tutor-calendar-available{border-radius:9px}
 .full-tutor-hero{position:relative;overflow:hidden;border-radius:22px;background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--gold) 14%,transparent),transparent 34%),linear-gradient(115deg,var(--paper),color-mix(in srgb,var(--blue) 5%,var(--paper)))}
 .full-tutor-info-grid .card{position:relative;overflow:hidden}
@@ -6266,8 +6268,8 @@ async function showAcceptedSessions() {
     'Open your session room with your tutoring partner.';
   $('pendingSessionRequestList').parentElement.classList.add('hide');
   $('pastSessionRequestList').parentElement.classList.add('hide');
-  const showTutorCalendar = currentProfileData?.role !== 'learner';
-  const showAcceptedList = currentProfileData?.role !== 'tutor';
+  const isLearner = currentProfileData?.role === 'learner';
+  const showAcceptedList = currentProfileData?.role !== 'tutor' && !isLearner;
   $('acceptedRequestsTitle').textContent = showAcceptedList
     ? 'Your bookings' : 'Bookings';
   if (showAcceptedList) {
@@ -6275,14 +6277,23 @@ async function showAcceptedSessions() {
   } else {
     $('acceptedSessionRequestList').parentElement.classList.add('hide');
   }
-  if (showTutorCalendar) {
-    $('tutorAcceptedCalendar').classList.remove('hide');
-  } else {
-    $('tutorAcceptedCalendar').classList.add('hide');
-  }
+  $('tutorAcceptedCalendar').classList.remove('hide');
   showDashboardPage('sessionRequestsView', $('acceptedSessionsBtn'));
   await refreshSessionRequests();
-  if (showTutorCalendar) await loadTutorAcceptedCalendar();
+  if (isLearner) {
+    const acceptedSessions = sessionRequestsCache.filter(item =>
+      item.direction === 'sent' && item.status === 'accepted'
+    );
+    const undated = acceptedSessions.filter(item => !item.scheduled_for).length;
+    $('tutorCalendarStatus').textContent = undated
+      ? `${undated} accepted session${undated === 1 ? ' has' : 's have'} no selected date.`
+      : acceptedSessions.length
+        ? 'Your accepted sessions are shown by date.'
+        : 'No accepted sessions yet. Sessions will appear here when a tutor accepts your request.';
+    renderTutorAcceptedCalendar();
+  } else {
+    await loadTutorAcceptedCalendar();
+  }
 }
 
 function sessionDateParts(value) {
@@ -6327,6 +6338,8 @@ function renderTutorAcceptedCalendar() {
   const first = new Date(year, month, 1);
   const leadingBlanks = first.getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const today = new Date();
+  const isLearner = currentProfileData?.role === 'learner';
   for (let index = 0; index < leadingBlanks; index += 1) {
     const blank = document.createElement('div');
     blank.className = 'tutor-calendar-day calendar-empty';
@@ -6339,13 +6352,19 @@ function renderTutorAcceptedCalendar() {
     const dateKey = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
     const cell = document.createElement('div');
     cell.className = 'tutor-calendar-day';
+    if (day.getFullYear() === today.getFullYear()
+      && day.getMonth() === today.getMonth()
+      && day.getDate() === today.getDate()) {
+      cell.classList.add('today');
+      cell.setAttribute('aria-current', 'date');
+    }
     const dateLabel = document.createElement('div');
     dateLabel.className = 'tutor-calendar-date';
     dateLabel.textContent = String(day.getDate());
     cell.append(dateLabel);
 
     const bookings = sessionRequestsCache.filter(item => {
-      if (item.direction !== 'received' || item.status !== 'accepted') return false;
+      if (item.direction !== (isLearner ? 'sent' : 'received') || item.status !== 'accepted') return false;
       return sessionDateParts(item.scheduled_for)?.date === dateKey;
     });
     bookings.forEach(item => {
@@ -6353,7 +6372,8 @@ function renderTutorAcceptedCalendar() {
       const event = document.createElement('button');
       event.type = 'button';
       event.className = 'tutor-calendar-event';
-      event.textContent = `Booked · ${item.learner_name} · ${item.requested_subject_name || 'Session'} · ${parts?.time || ''}`;
+      const partnerName = isLearner ? item.tutor_name : item.learner_name;
+      event.textContent = `Session · ${partnerName} · ${item.requested_subject_name || 'Session'} · ${parts?.time || ''}`;
       event.title = 'Open session room';
       event.onclick = () => {
         window.history.pushState({ sessionRoom: true }, '', `/sessions/${item.id}`);
@@ -6362,24 +6382,26 @@ function renderTutorAcceptedCalendar() {
       cell.append(event);
     });
 
-    const dayName = day.toLocaleDateString('en-US', { weekday: 'long' });
-    const openSlots = tutorCalendarAvailability.filter(slot => {
-      if (slot.day !== dayName) return false;
-      const [hours, minutes] = slot.start_time.split(':').map(Number);
-      return new Date(day.getFullYear(), day.getMonth(), day.getDate(), hours, minutes) > new Date();
-    });
-    openSlots.forEach(slot => {
-      const occupied = bookings.some(item => {
-        const parts = sessionDateParts(item.scheduled_for);
-        return Number(item.requested_subject_id) === Number(slot.subject_id)
-          && parts?.time === slot.start_time;
+    if (!isLearner) {
+      const dayName = day.toLocaleDateString('en-US', { weekday: 'long' });
+      const openSlots = tutorCalendarAvailability.filter(slot => {
+        if (slot.day !== dayName) return false;
+        const [hours, minutes] = slot.start_time.split(':').map(Number);
+        return new Date(day.getFullYear(), day.getMonth(), day.getDate(), hours, minutes) > new Date();
       });
-      if (occupied) return;
-      const available = document.createElement('div');
-      available.className = 'tutor-calendar-available';
-      available.textContent = `Available · ${slot.subject_name || 'Tutoring'} · ${slot.start_time}–${slot.end_time}`;
-      cell.append(available);
-    });
+      openSlots.forEach(slot => {
+        const occupied = bookings.some(item => {
+          const parts = sessionDateParts(item.scheduled_for);
+          return Number(item.requested_subject_id) === Number(slot.subject_id)
+            && parts?.time === slot.start_time;
+        });
+        if (occupied) return;
+        const available = document.createElement('div');
+        available.className = 'tutor-calendar-available';
+        available.textContent = `Available · ${slot.subject_name || 'Tutoring'} · ${slot.start_time}–${slot.end_time}`;
+        cell.append(available);
+      });
+    }
     grid.append(cell);
   }
   const trailingBlanks = (7 - ((leadingBlanks + daysInMonth) % 7)) % 7;
