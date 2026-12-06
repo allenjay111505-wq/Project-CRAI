@@ -7,12 +7,14 @@ import math
 import os
 import re
 import sqlite3
+import socket
 from threading import Thread
 import uuid
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
+import qrcode
 
 load_dotenv()
 
@@ -1806,11 +1808,46 @@ def mark_conversation_read(conversation_id):
     return response
 
 
+def create_access_qr(host, port):
+    access_host = host
+    if host in ("0.0.0.0", "::"):
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+                probe.connect(("192.0.2.1", 80))
+                access_host = probe.getsockname()[0]
+        except OSError:
+            access_host = ""
+
+    if not access_host:
+        return None
+
+    access_url = "http://{}:{}/".format(access_host, port)
+    qr = qrcode.QRCode(box_size=8, border=4)
+    qr.add_data(access_url)
+    qr.make(fit=True)
+    image_path = os.path.join(os.path.dirname(__file__), "access_qr.png")
+    qr.make_image(fill_color="black", back_color="white").save(image_path)
+    return access_url, image_path
+
+
 if __name__ == "__main__":
+    host = os.environ.get("HOST", "0.0.0.0")
+    port = int(os.environ.get("PORT", 3000))
+    qr_result = create_access_qr(host, port)
+    if qr_result:
+        access_url, image_path = qr_result
+        print("\nQR code saved to: {}".format(image_path))
+        print("Open this address from a device on the same Wi-Fi: {}".format(access_url))
+    else:
+        print(
+            "\nCould not detect this computer's LAN IP. "
+            "The QR code was not created; find its Wi-Fi IPv4 address and use port {}.".format(port)
+        )
+
     # Listen on the local network so the development app can be opened from a
     # phone or tablet on the same Wi-Fi network.
     app.run(
-        host=os.environ.get("HOST", "0.0.0.0"),
-        port=int(os.environ.get("PORT", 3000)),
+        host=host,
+        port=port,
         debug=bool(os.environ.get("FLASK_DEBUG")),
     )
