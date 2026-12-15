@@ -4,6 +4,7 @@ import os
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 _database_dir = tempfile.TemporaryDirectory()
 os.environ["DB_FILE"] = os.path.join(_database_dir.name, "test.db")
@@ -98,13 +99,13 @@ class QuizTestCase(unittest.TestCase):
         conn.close()
         return user_id
 
-    def provider_response(self, evidence=MC_EVIDENCE):
+    def provider_response(self, evidence=MC_EVIDENCE, answer="chemical energy"):
         generated = {
             "test1": [
                 {
                     "question": "What does photosynthesis convert light energy into?",
                     "options": [
-                        "chemical energy",
+                        answer,
                         "thermal energy",
                         "sound energy",
                         "electrical energy",
@@ -176,14 +177,86 @@ class QuizTestCase(unittest.TestCase):
             403,
         )
 
-    def test_unreadable_or_unverified_material_never_creates_fake_quiz(self):
+    def test_generation_retries_transient_503_once(self):
+        overloaded = HTTPError(
+            "https://generativelanguage.googleapis.com/",
+            503,
+            "Temporarily unavailable",
+            {},
+            io.BytesIO(b"{}"),
+        )
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}), patch(
+            "quizzes.urlopen",
+            side_effect=[overloaded, self.provider_response()],
+        ) as provider, patch("quizzes.time.sleep") as wait, patch(
+            "quizzes.random.uniform", return_value=0
+        ):
+            generated = self.generate()
+        self.assertEqual(generated.status_code, 201)
+        self.assertIsInstance(generated.get_json()["id"], int)
+        self.assertEqual(provider.call_count, 2)
+        wait.assert_called_once()
+
+    def test_generation_allows_longer_provider_response(self):
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}), patch(
+            "quizzes.urlopen", return_value=self.provider_response()
+        ) as provider:
+            generated = self.generate()
+        self.assertEqual(generated.status_code, 201)
+        self.assertEqual(provider.call_args.kwargs["timeout"], 120)
+
+    def test_generation_falls_back_after_primary_model_remains_overloaded(self):
+        overloaded = HTTPError(
+            "https://generativelanguage.googleapis.com/",
+            503,
+            "Temporarily unavailable",
+            {},
+            io.BytesIO(b"{}"),
+        )
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}), patch(
+            "quizzes.urlopen",
+            side_effect=[overloaded, overloaded, overloaded, overloaded, self.provider_response()],
+        ) as provider, patch("quizzes.time.sleep") as wait, patch(
+            "quizzes.random.uniform", return_value=0
+        ):
+            generated = self.generate()
+        self.assertEqual(generated.status_code, 201)
+        self.assertEqual(provider.call_count, 5)
+        self.assertEqual(
+            [call.args[0].full_url.split("/models/")[1].split(":")[0] for call in provider.call_args_list],
+            [
+                "gemini-3.8-flash",
+                "gemini-3.8-flash",
+                "gemini-3.8-flash",
+                "gemini-3.8-flash",
+                "gemini-3.5-flash-lite",
+            ],
+        )
+        self.assertEqual([call.args[0] for call in wait.call_args_list], [2, 4, 8])
+
+    def test_invalid_model_quote_uses_verified_source_excerpt(self):
         with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}), patch(
             "quizzes.urlopen", return_value=self.provider_response("not in source")
         ):
             result = self.generate()
-        self.assertEqual(result.status_code, 422)
-        self.assertIn("verified", result.get_json()["error"])
-        self.assertEqual(self.tutor.get("/api/quizzes").get_json()["quizzes"], [])
+        self.assertEqual(result.status_code, 201)
+        quiz_id = result.get_json()["id"]
+        quiz = self.tutor.get(f"/api/quizzes/{quiz_id}").get_json()["quiz"]
+        multiple_choice = next(
+            question for question in quiz["questions"] if question["test_number"] == 1
+        )
+        self.assertIn(multiple_choice["source_excerpt"], SOURCE_TEXT)
+        self.assertIn("chemical energy", multiple_choice["source_excerpt"].lower())
+
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}), patch(
+            "quizzes.urlopen",
+            return_value=self.provider_response(
+                "not in source", answer="unsupported statement"
+            ),
+        ):
+            unsupported = self.generate()
+        self.assertEqual(unsupported.status_code, 422)
+        self.assertIn("verified", unsupported.get_json()["error"])
 
         conn = get_db()
         conn.execute(

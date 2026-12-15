@@ -36,8 +36,10 @@ Sample logins after seeding (password `password123`): `ana@example.com` (tutor),
 | `SECRET_KEY` | Development-only key | Signs the session cookie. Required when `APP_ENV=production`; keep it private |
 | `DB_FILE` | `./crai.db` | SQLite file path |
 | `RESOURCE_STORAGE_DIR` | `./uploads/resources` | Private resource upload directory. Required to point to persistent storage in production and must not be under `public/` |
+| `PROFILE_PHOTO_DIR` | `./uploads/profile_photos` in development; defaults to `RESOURCE_STORAGE_DIR/profile_photos` in production | Profile photo directory; use persistent storage in production |
 | `GEMINI_API_KEY` | unset | Server-side Google Gemini API key. Quiz generation returns unavailable when unset |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model name used by the server |
+| `GEMINI_MODEL` | `gemini-3.8-flash` | Gemini model name used by the server |
+| `GEMINI_FALLBACK_MODEL` | `gemini-3.5-flash-lite` | Used if the primary model remains overloaded after retries |
 | `STUN_URLS` | unset | Optional comma-separated STUN URLs used for WebRTC connectivity |
 | `TURN_URLS` | unset | Optional comma-separated TURN URLs. Configure this for networks that need TURN relay |
 | `TURN_SHARED_SECRET` | unset | Coturn REST shared secret used to create short-lived TURN credentials; required with `TURN_URLS` |
@@ -48,16 +50,26 @@ Sample logins after seeding (password `password123`): `ana@example.com` (tutor),
 | `TWILIO_ACCOUNT_SID` | unset | Twilio account SID |
 | `TWILIO_AUTH_TOKEN` | unset | Twilio auth token; keep it private |
 | `TWILIO_FROM_NUMBER` | unset | Twilio phone number in E.164 format |
+| `PUBLIC_BASE_URL` | unset | Public HTTPS origin used in password reset links |
+| `SMTP_HOST` | unset | SMTP server used to send password reset emails |
+| `SMTP_PORT` | `587` | SMTP port; use `465` for implicit TLS |
+| `SMTP_USERNAME` | unset | Optional SMTP username; required with `SMTP_PASSWORD` |
+| `SMTP_PASSWORD` | unset | Optional SMTP password; keep it private |
+| `SMTP_FROM_EMAIL` | unset | Sender email address for reset emails |
 
-The built-in secret is for local development only. Before deployment, configure a strong random `SECRET_KEY`; the app refuses to start in production without one. Production also requires `DB_FILE` and `RESOURCE_STORAGE_DIR` to be explicitly configured on persistent storage. Mount the persistent volume to contain both paths so accounts, messages, and uploaded files survive redeployments.
+For local Gemini setup, copy `.env.example` to `.env`, then set `GEMINI_API_KEY` in `.env`. The server loads this file at startup. `.env` is excluded from Git; keep the key there and never put it in browser code or commit it. Restart the app after changing the key. Create or manage a key in [Google AI Studio](https://aistudio.google.com/app/apikey).
 
-Profile photos are stored locally in `uploads/profile_photos/` and excluded from Git. Mount persistent storage for this directory as well if uploaded profile photos must survive restarts.
+Password reset uses the configured SMTP server to email a single-use link that expires after 30 minutes. Configure `PUBLIC_BASE_URL`, `SMTP_HOST`, and `SMTP_FROM_EMAIL`; add SMTP credentials if your provider requires authentication. For production, `PUBLIC_BASE_URL` must be the public HTTPS origin. Gmail users should use an app password, not their normal account password. Without valid mail settings, the reset form reports that email delivery is unavailable.
+
+The built-in secret is for local development only. Before deployment, configure a strong random `SECRET_KEY`; the app refuses to start in production without one. Production also requires `DB_FILE` and `RESOURCE_STORAGE_DIR` to be explicitly configured on persistent storage. Mount the persistent volume to contain both paths so accounts, messages, and uploaded files survive redeployments. Profile photos use `PROFILE_PHOTO_DIR` when configured; otherwise they are stored under `RESOURCE_STORAGE_DIR/profile_photos` in production.
+
+In development, profile photos are stored locally in `uploads/profile_photos/` and excluded from Git. In production, store them on the same persistent volume as the database and resources.
 
 ## Tutor resources and quizzes
 
 Tutors can upload a resource under a subject they currently teach, keep it private, or explicitly publish it for learners. Learners browse by subject and can download only published resources from tutors who still list that subject. The server validates file size and content, stores random private filenames, and never exposes the storage directory as static content.
 
-Quiz generation is disabled unless `GEMINI_API_KEY` is configured. Before generation or regeneration, the tutor must explicitly authorize sending the selected resource’s extracted text to Google Gemini. Only the extracted source text and requested question counts are sent; credentials stay server-side. Review each generated question, answer key, and source excerpt before publishing. The generator verifies exact source excerpts and fails clearly when the material is unreadable, unsupported, insufficient, or the provider response cannot be checked; it does not provide fake fallback questions.
+Quiz generation is disabled unless `GEMINI_API_KEY` is configured. Before generation or regeneration, the tutor must explicitly authorize sending the selected resource’s extracted text to Google Gemini. Only the extracted source text and requested question counts are sent; credentials stay server-side. Review each generated question, answer key, and source excerpt before publishing. The server verifies each answer against the source and stores an exact source excerpt; it fails clearly when the material is unreadable, unsupported, insufficient, or an answer cannot be verified. It does not provide fake fallback questions.
 
 Each quiz has Test 1 multiple-choice and Test 2 identification questions. Tutors can edit drafts, review answer keys, regenerate, publish, and assign to a learner by account ID. Learners see questions without answer keys, can submit answers, and see their score and submission time afterward. Answer keys remain tutor-only. Identification answers are checked case-insensitively with whitespace normalized.
 
@@ -73,7 +85,18 @@ Video calls are offered only for accepted session requests. The browser requests
 
 Production calls require HTTPS/WSS. WebRTC connectivity depends on the participants’ networks and ICE configuration; peer-to-peer calls will not work across every network. Configure `STUN_URLS` and a TURN service using `TURN_URLS` plus a compatible Coturn REST `TURN_SHARED_SECRET` for reliable connectivity. TURN credentials are short-lived but are necessarily provided to authorized browsers. No STUN or TURN service is enabled by default.
 
-The chat and call WebSocket registries are process-local. Run one app process/instance for this implementation; multiple workers or instances require shared pub/sub signaling. Use a production WSGI server that supports Flask-Sock, with enough threads for expected concurrent WebSocket connections (for example, on Linux: `gunicorn --workers 1 --threads 100 app:app`). Keep WebSocket connections on HTTPS/WSS and configure the host/proxy to pass upgrades.
+The chat and call WebSocket registries are process-local. Run one app process/instance for this implementation; multiple workers or instances require shared pub/sub signaling. Use a production WSGI server that supports Flask-Sock, with enough threads for expected concurrent WebSocket connections (for example: `gunicorn --bind 0.0.0.0:$PORT --worker-class gthread --workers 1 --threads 100 app:app`). Keep WebSocket connections on HTTPS/WSS and configure the host/proxy to pass upgrades.
+
+## Deploy to Render
+
+The repository includes a `render.yaml` Blueprint for a single-instance Python web service with HTTPS/WebSocket support and a persistent disk for the SQLite database and uploaded files. Render requires a paid web-service plan to attach a persistent disk; review the plan and disk charges in your Render account before creating the service. This single-instance setup matches the app's process-local WebSocket registries and SQLite storage.
+
+1. Push the project repository to a Git provider account you control, without `.env`, `crai.db`, or uploaded files. They are excluded by `.gitignore`; do not add them to the repository.
+2. In Render, create a new Blueprint from your repository and review the service plan, persistent disk, and generated `SECRET_KEY` before applying it.
+3. If you want Gemini quiz generation, add `GEMINI_API_KEY` in the Render service's environment settings. Do not put it in `render.yaml`, source code, or browser code.
+4. Deploy and test registration, login, tutoring requests, uploads, chat, and calls using the generated HTTPS URL. WebRTC calls across restrictive networks may also need a separately configured TURN service.
+
+The deployed database starts empty; local accounts and data are not deployed. Keep a separate backup of important production data. A persistent disk protects files across deploys and restarts, but it does not replace a tested backup/restore process.
 
 ## Optional live chat and notifications
 
@@ -85,12 +108,20 @@ SMS is also off by default. To enable it, configure the Twilio variables above a
 
 The app sends notifications for new messages and session request creation or status updates. Push subscriptions and phone/SMS consent are stored per user; a user's browser push subscription can be disabled from their profile.
 
+## Search engine indexing with Tailscale Funnel
+
+The public `/robots.txt` and `/sitemap.xml` endpoints are generated by the app. The sitemap includes the homepage and tutor profiles that have at least one subject. Tutor profile pages provide profile-specific titles, descriptions, and canonical URLs. Set `PUBLIC_BASE_URL` to the public HTTPS Funnel URL (without a trailing slash) so these URLs use the correct hostname.
+
+To request indexing, add the Funnel URL as a URL-prefix property in Google Search Console, verify ownership using Google's HTML-tag method, and submit `/sitemap.xml`. The app and Funnel must remain reachable for Google to crawl it. Search Console verification and indexing are separate from making the site publicly reachable, and Google decides whether and when to show pages in results.
+
 ## Endpoints
 
 | Method | Path | Notes |
 |---|---|---|
 | POST | `/register` | Validates input, rejects duplicate email, stores a password hash |
 | POST | `/login` | Starts a session, or `{ "error": "Invalid email or password" }` |
+| POST | `/password-reset/request` | Sends a rate-limited, single-use reset link without revealing whether the email has an account |
+| POST | `/password-reset/confirm` | Validates an unexpired reset token and updates the password |
 | GET | `/dashboard` | Protected; returns the logged-in user (no password hash) |
 | PUT | `/profile` | Updates the logged-in user's profile fields, phone number, and SMS consent |
 | GET | `/api/push/config` | Indicates whether browser push is configured and, if so, returns the public VAPID key |

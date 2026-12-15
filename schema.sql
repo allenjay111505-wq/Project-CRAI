@@ -55,6 +55,8 @@ CREATE TABLE IF NOT EXISTS messages (
   conversation_id INTEGER NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
   sender_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   content TEXT NOT NULL CHECK (length(trim(content)) > 0),
+  image_data BLOB,
+  image_mime_type TEXT,
   sent_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%f', 'now')),
   read_at TEXT
 );
@@ -83,6 +85,31 @@ CREATE INDEX IF NOT EXISTS idx_session_requests_tutor_status
   ON session_requests (tutor_id, status, created_at);
 CREATE INDEX IF NOT EXISTS idx_session_requests_learner_status
   ON session_requests (learner_id, status, created_at);
+CREATE TABLE IF NOT EXISTS tutor_evaluations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_request_id INTEGER NOT NULL UNIQUE REFERENCES session_requests(id) ON DELETE CASCADE,
+  tutor_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  learner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_tutor_evaluations_tutor
+  ON tutor_evaluations (tutor_id, created_at);
+CREATE TABLE IF NOT EXISTS tutor_evaluation_responses (
+  evaluation_id INTEGER NOT NULL REFERENCES tutor_evaluations(id) ON DELETE CASCADE,
+  category_key TEXT NOT NULL,
+  question_key TEXT NOT NULL,
+  rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  PRIMARY KEY (evaluation_id, question_key)
+);
+CREATE TABLE IF NOT EXISTS call_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_request_id INTEGER NOT NULL REFERENCES session_requests(id) ON DELETE CASCADE,
+  sender_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  content TEXT NOT NULL CHECK (length(trim(content)) > 0),
+  sent_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%f', 'now'))
+);
+CREATE INDEX IF NOT EXISTS idx_call_messages_session_sent
+  ON call_messages (session_request_id, sent_at, id);
 CREATE TABLE IF NOT EXISTS learning_resources (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   tutor_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -174,3 +201,18 @@ CREATE TABLE IF NOT EXISTS session_quiz_runs (
 );
 CREATE INDEX IF NOT EXISTS idx_session_quiz_runs_session
   ON session_quiz_runs (session_request_id, created_at);
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+  token_hash TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_user
+  ON password_reset_tokens (user_id);
+CREATE TABLE IF NOT EXISTS password_reset_attempts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_password_reset_attempts_email_time
+  ON password_reset_attempts (email_hash, created_at);

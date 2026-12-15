@@ -69,6 +69,8 @@ class DatabaseMigrationTestCase(unittest.TestCase):
                     "quiz_assignments",
                     "quiz_attempts",
                     "quiz_focus_events",
+                    "password_reset_tokens",
+                    "password_reset_attempts",
                 }.issubset(tables)
             )
 

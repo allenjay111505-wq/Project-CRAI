@@ -1,15 +1,26 @@
 import base64
 import hashlib
 import hmac
+from html import escape
 import io
 import json
 import math
 import os
 import re
+import secrets
+import smtplib
 import sqlite3
+import ssl
+from threading import Thread
 import uuid
 from datetime import datetime, timedelta, timezone
-from urllib.parse import urlsplit
+from email.message import EmailMessage
+from urllib.parse import quote, urlsplit
+from xml.etree.ElementTree import Element, SubElement, tostring
+
+from dotenv import load_dotenv
+
+load_dotenv()
 
 from flask import Flask, jsonify, make_response, request, send_file, session
 from flask_sock import Sock
@@ -22,6 +33,7 @@ from quizzes import quizzes_bp
 from realtime import add_client, remove_client, send_to_user
 from resource_library import resource_library_bp
 from session_requests import session_requests_bp
+from tutor_evaluations import effectiveness_summary, tutor_evaluations_bp
 
 app = Flask(__name__, static_folder="public", static_url_path="")
 APP_ENV = os.environ.get("APP_ENV", "development").strip().casefold()
@@ -42,6 +54,15 @@ elif APP_ENV == "production":
     )
 else:
     resource_storage_dir = os.path.join(os.path.dirname(__file__), "uploads", "resources")
+profile_photo_dir = os.environ.get("PROFILE_PHOTO_DIR", "").strip()
+if profile_photo_dir:
+    profile_photo_dir = os.path.abspath(profile_photo_dir)
+elif APP_ENV == "production":
+    profile_photo_dir = os.path.join(resource_storage_dir, "profile_photos")
+else:
+    profile_photo_dir = os.path.join(
+        os.path.dirname(__file__), "uploads", "profile_photos"
+    )
 if APP_ENV == "production" and not os.environ.get("DB_FILE", "").strip():
     raise RuntimeError("DB_FILE must point to persistent storage when APP_ENV=production")
 app.secret_key = secret_key
@@ -51,8 +72,9 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=APP_ENV == "production",
     MAX_CONTENT_LENGTH=5 * 1024 * 1024 + 64 * 1024,
-    PROFILE_PHOTO_DIR=os.path.join(os.path.dirname(__file__), "uploads", "profile_photos"),
+    PROFILE_PHOTO_DIR=profile_photo_dir,
     RESOURCE_STORAGE_DIR=resource_storage_dir,
+    PUBLIC_BASE_URL=os.environ.get("PUBLIC_BASE_URL", "").strip().rstrip("/"),
 )
 static_directory = os.path.realpath(app.static_folder)
 resource_directory = os.path.realpath(resource_storage_dir)
@@ -67,6 +89,7 @@ if resource_directory_is_static:
 
 init_db()
 app.register_blueprint(session_requests_bp)
+app.register_blueprint(tutor_evaluations_bp)
 app.register_blueprint(resource_library_bp)
 app.register_blueprint(quizzes_bp)
 sock = Sock(app)
@@ -84,10 +107,104 @@ PROFILE_PHOTO_TYPES = {
     ),
 }
 MAX_MESSAGE_LENGTH = 2000
+MAX_CHAT_IMAGE_BYTES = 4 * 1024 * 1024
+PASSWORD_RESET_TOKEN_LIFETIME = timedelta(minutes=30)
+PASSWORD_RESET_EMAIL_LIMIT_PER_HOUR = 3
 
 
 def fail(code, msg):
     return jsonify(error=msg), code
+
+
+def password_meets_policy(password):
+    return (
+        len(password) >= 8
+        and bool(re.search(r"[A-Z]", password))
+        and bool(re.search(r"[0-9]", password))
+        and bool(re.search(r"[^A-Za-z0-9\s]", password))
+    )
+
+
+def password_reset_email_config():
+    smtp_host = os.environ.get("SMTP_HOST", "").strip()
+    smtp_username = os.environ.get("SMTP_USERNAME", "").strip()
+    smtp_password = os.environ.get("SMTP_PASSWORD", "")
+    from_email = os.environ.get("SMTP_FROM_EMAIL", "").strip()
+    base_url = os.environ.get("PUBLIC_BASE_URL", "").strip().rstrip("/")
+    if not base_url and APP_ENV != "production":
+        base_url = request.url_root.rstrip("/")
+    if not all((smtp_host, from_email, base_url)):
+        return None
+    if bool(smtp_username) != bool(smtp_password):
+        return None
+    if not EMAIL_RE.fullmatch(from_email) or any(
+        character in smtp_host for character in "\r\n"
+    ):
+        return None
+    try:
+        smtp_port = int(os.environ.get("SMTP_PORT", "587"))
+        parsed_base_url = urlsplit(base_url)
+    except ValueError:
+        return None
+    if not 1 <= smtp_port <= 65535:
+        return None
+    if (
+        parsed_base_url.scheme not in ("http", "https")
+        or not parsed_base_url.netloc
+        or parsed_base_url.path not in ("", "/")
+        or parsed_base_url.query
+        or parsed_base_url.fragment
+        or parsed_base_url.username
+        or parsed_base_url.password
+        or (APP_ENV == "production" and parsed_base_url.scheme != "https")
+    ):
+        return None
+    return {
+        "host": smtp_host,
+        "port": smtp_port,
+        "username": smtp_username,
+        "password": smtp_password,
+        "from_email": from_email,
+        "base_url": base_url,
+    }
+
+
+def send_password_reset_email(recipient, reset_url, mail_config):
+    message = EmailMessage()
+    message["Subject"] = "Reset your C.R.A.I. password"
+    message["From"] = mail_config["from_email"]
+    message["To"] = recipient
+    message.set_content(
+        "A password reset was requested for this email address.\n\n"
+        "If it belongs to a C.R.A.I. account, use the link below within 30 minutes "
+        "to choose a new password:\n"
+        f"{reset_url}\n\n"
+        "If you did not request this, or do not have a C.R.A.I. account, you can "
+        "ignore this email."
+    )
+    tls_context = ssl.create_default_context()
+    if mail_config["port"] == 465:
+        with smtplib.SMTP_SSL(
+            mail_config["host"],
+            mail_config["port"],
+            timeout=10,
+            context=tls_context,
+        ) as server:
+            if mail_config["username"]:
+                server.login(mail_config["username"], mail_config["password"])
+            refused = server.send_message(message)
+    else:
+        with smtplib.SMTP(
+            mail_config["host"], mail_config["port"], timeout=10
+        ) as server:
+            server.ehlo()
+            server.starttls(context=tls_context)
+            server.ehlo()
+            if mail_config["username"]:
+                server.login(mail_config["username"], mail_config["password"])
+            refused = server.send_message(message)
+    if refused:
+        raise smtplib.SMTPRecipientsRefused(refused)
 
 
 def require_tutor():
@@ -155,6 +272,35 @@ def get_user_conversation(conn, conversation_id, uid):
     ).fetchone()
 
 
+def send_message_notifications(user_id, message_id):
+    try:
+        send_push_to_user(user_id, "New message", "You have a new C.R.A.I. message.")
+    except Exception:
+        app.logger.warning(
+            "Message %s was saved, but push notification failed",
+            message_id,
+            exc_info=True,
+        )
+    try:
+        send_sms_to_user(user_id, "You have a new C.R.A.I. message.")
+    except Exception:
+        app.logger.warning(
+            "Message %s was saved, but SMS notification failed",
+            message_id,
+            exc_info=True,
+        )
+
+
+def detect_chat_image_mime(image_data):
+    if image_data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if image_data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if len(image_data) >= 12 and image_data[:4] == b"RIFF" and image_data[8:12] == b"WEBP":
+        return "image/webp"
+    return None
+
+
 def get_accepted_session_request(conn, request_id, uid):
     return conn.execute(
         """SELECT id, tutor_id, learner_id
@@ -165,19 +311,181 @@ def get_accepted_session_request(conn, request_id, uid):
     ).fetchone()
 
 
+@app.post("/api/session-requests/<int:request_id>/conversation")
+def get_or_create_session_conversation(request_id):
+    uid = session.get("uid")
+    if not uid:
+        return fail(401, "Not authenticated")
+    conn = get_db()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        session_request = get_accepted_session_request(conn, request_id, uid)
+        if not session_request:
+            conn.rollback()
+            return fail(404, "Accepted session not found")
+        other_user_id = (
+            session_request["learner_id"]
+            if session_request["tutor_id"] == uid
+            else session_request["tutor_id"]
+        )
+        user_1_id, user_2_id = sorted((uid, other_user_id))
+        cursor = conn.execute(
+            "INSERT OR IGNORE INTO conversations (user_1_id, user_2_id) VALUES (?, ?)",
+            (user_1_id, user_2_id),
+        )
+        conversation = conn.execute(
+            "SELECT id, created_at FROM conversations WHERE user_1_id = ? AND user_2_id = ?",
+            (user_1_id, user_2_id),
+        ).fetchone()
+        other_user = conn.execute(
+            "SELECT id, full_name, profile_photo FROM users WHERE id = ?",
+            (other_user_id,),
+        ).fetchone()
+        conn.commit()
+        response = jsonify(
+            id=conversation["id"],
+            created_at=conversation["created_at"],
+            other_user_id=other_user["id"],
+            other_user_name=other_user["full_name"],
+            has_profile_photo=other_user["profile_photo"] is not None,
+        )
+        response.status_code = 201 if cursor.rowcount == 1 else 200
+        response.headers["Cache-Control"] = "no-store"
+        return response
+    finally:
+        conn.close()
+
+
 @app.get("/")
 def index():
-    return app.send_static_file("index.html")
+    return render_index_page(
+        title="C.R.A.I. — Peer Tutoring",
+        description=(
+            "C.R.A.I. connects learners with peer tutors, tutoring subjects, "
+            "and session opportunities."
+        ),
+        canonical_url=f"{public_site_root()}/",
+    )
+
+
+def public_site_root():
+    return app.config["PUBLIC_BASE_URL"] or request.url_root.rstrip("/")
+
+
+def render_index_page(title, description, canonical_url):
+    with open(
+        os.path.join(app.static_folder, "index.html"),
+        encoding="utf-8",
+    ) as index_file:
+        document = index_file.read()
+    document = document.replace(
+        "<title>C.R.A.I. — Peer Tutoring</title>",
+        f"<title>{escape(title)}</title>",
+        1,
+    )
+    document = document.replace(
+        '<meta name="description" content="C.R.A.I. connects learners with peer tutors, '
+        'tutoring subjects, and session opportunities.">',
+        f'<meta name="description" content="{escape(description, quote=True)}">',
+        1,
+    )
+    document = document.replace(
+        '<link rel="canonical" href="/">',
+        f'<link rel="canonical" href="{escape(canonical_url, quote=True)}">',
+        1,
+    )
+    response = make_response(document)
+    response.mimetype = "text/html"
+    return response
+
+
+@app.get("/robots.txt")
+def robots_txt():
+    response = make_response(
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Disallow: /dashboard\n"
+        "Disallow: /sessions/\n"
+        f"Sitemap: {public_site_root()}/sitemap.xml\n"
+    )
+    response.mimetype = "text/plain"
+    return response
+
+
+@app.get("/sitemap.xml")
+def sitemap_xml():
+    conn = get_db()
+    tutors = conn.execute(
+        """SELECT users.id
+           FROM users
+           WHERE users.role IN ('tutor', 'both')
+             AND EXISTS (
+                 SELECT 1 FROM tutor_subjects
+                 WHERE tutor_subjects.tutor_id = users.id
+             )
+           ORDER BY users.id"""
+    ).fetchall()
+    conn.close()
+
+    sitemap = Element(
+        "urlset",
+        xmlns="http://www.sitemaps.org/schemas/sitemap/0.9",
+    )
+    homepage = SubElement(sitemap, "url")
+    SubElement(homepage, "loc").text = f"{public_site_root()}/"
+    for tutor in tutors:
+        url = SubElement(sitemap, "url")
+        SubElement(url, "loc").text = (
+            f"{public_site_root()}/tutors/{tutor['id']}/profile"
+        )
+    response = make_response(
+        tostring(sitemap, encoding="utf-8", xml_declaration=True)
+    )
+    response.mimetype = "application/xml"
+    return response
+
+
+def public_tutor_page_response(tutor_id):
+    conn = get_db()
+    tutor = conn.execute(
+        """SELECT id, full_name FROM users
+           WHERE id = ? AND role IN ('tutor', 'both')""",
+        (tutor_id,),
+    ).fetchone()
+    if not tutor:
+        conn.close()
+        return fail(404, "Tutor profile not found")
+    subjects = conn.execute(
+        """SELECT subjects.subject_name
+           FROM tutor_subjects
+           JOIN subjects ON subjects.id = tutor_subjects.subject_id
+           WHERE tutor_subjects.tutor_id = ?
+           ORDER BY subjects.subject_name COLLATE NOCASE""",
+        (tutor_id,),
+    ).fetchall()
+    conn.close()
+
+    tutor_name = tutor["full_name"]
+    subject_names = [subject["subject_name"] for subject in subjects]
+    description = f"Explore {tutor_name}'s peer tutoring profile on C.R.A.I."
+    if subject_names:
+        description += f" Subjects include {', '.join(subject_names[:5])}."
+    canonical_url = f"{public_site_root()}/tutors/{tutor_id}/profile"
+    return render_index_page(
+        title=f"{tutor_name} | C.R.A.I. Peer Tutoring",
+        description=description,
+        canonical_url=canonical_url,
+    )
 
 
 @app.get("/tutors/<int:tutor_id>")
 def public_tutor_profile_page(tutor_id):
-    return app.send_static_file("index.html")
+    return public_tutor_page_response(tutor_id)
 
 
 @app.get("/tutors/<int:tutor_id>/profile")
 def full_tutor_profile_page(tutor_id):
-    return app.send_static_file("index.html")
+    return public_tutor_page_response(tutor_id)
 
 
 @app.get("/sessions/<int:request_id>")
@@ -288,6 +596,7 @@ def public_tutor_profile(tutor_id):
     profile["subjects"] = [row["subject_name"] for row in subjects]
     profile["subject_options"] = [dict(row) for row in subjects]
     profile["availability"] = [dict(slot) for slot in availability]
+    profile["effectiveness"] = effectiveness_summary(conn, tutor_id)
     profile.update(tutor_rate_data(conn, tutor_id))
     conn.close()
     response = jsonify(profile)
@@ -304,8 +613,12 @@ def register():
     email = str(d["email"]).strip().lower()
     if not EMAIL_RE.match(email):
         return fail(400, "Invalid email format")
-    if len(str(d["password"])) < 8:
-        return fail(400, "Password must be at least 8 characters")
+    password = str(d["password"])
+    if not password_meets_policy(password):
+        return fail(
+            400,
+            "Password must be 8+ characters and include an uppercase letter, a number, and a special character",
+        )
     if d["role"] not in ("tutor", "learner"):
         return fail(400, "Invalid role")
     try:
@@ -322,7 +635,7 @@ def register():
             """INSERT INTO users (full_name, email, student_id, course, year_level, password_hash, role)
                VALUES (?, ?, ?, ?, ?, ?, ?)""",
             (str(d["full_name"]).strip(), email, str(d["student_id"]).strip(),
-             str(d["course"]).strip(), year, generate_password_hash(str(d["password"])), d["role"]),
+             str(d["course"]).strip(), year, generate_password_hash(password), d["role"]),
         )
         conn.commit()
     except sqlite3.IntegrityError:
@@ -347,6 +660,151 @@ def login():
     session.permanent = True
     session["uid"] = user["id"]
     return jsonify(message="Logged in")
+
+
+@app.post("/password-reset/request")
+def request_password_reset():
+    data = request.get_json(silent=True) or {}
+    email = str(data.get("email", "")).strip().lower()
+    if len(email) > 254 or not EMAIL_RE.fullmatch(email):
+        return fail(400, "Enter a valid email address")
+
+    mail_config = password_reset_email_config()
+    if not mail_config:
+        app.logger.error("Password reset email configuration is incomplete")
+        return fail(
+            503,
+            "Password reset email is not configured. Please contact the system administrator.",
+        )
+
+    now = datetime.now(timezone.utc)
+    now_text = now.isoformat(timespec="seconds")
+    window_start = (now - timedelta(hours=1)).isoformat(timespec="seconds")
+    cleanup_before = (now - timedelta(days=1)).isoformat(timespec="seconds")
+    email_hash = hmac.new(
+        app.secret_key.encode("utf-8"),
+        b"password-reset:" + email.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    token = secrets.token_urlsafe(32)
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    conn = get_db()
+    user_id = None
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        conn.execute(
+            "DELETE FROM password_reset_attempts WHERE created_at < ?",
+            (cleanup_before,),
+        )
+        conn.execute(
+            "DELETE FROM password_reset_tokens WHERE expires_at <= ?",
+            (now_text,),
+        )
+        attempts = conn.execute(
+            """SELECT COUNT(*) AS count FROM password_reset_attempts
+               WHERE email_hash = ? AND created_at >= ?""",
+            (email_hash, window_start),
+        ).fetchone()["count"]
+        if attempts >= PASSWORD_RESET_EMAIL_LIMIT_PER_HOUR:
+            conn.rollback()
+            return fail(429, "Too many reset requests. Please try again later.")
+        conn.execute(
+            "INSERT INTO password_reset_attempts (email_hash, created_at) VALUES (?, ?)",
+            (email_hash, now_text),
+        )
+        user = conn.execute(
+            "SELECT id FROM users WHERE email = ?", (email,)
+        ).fetchone()
+        if user:
+            user_id = user["id"]
+            conn.execute(
+                "DELETE FROM password_reset_tokens WHERE user_id = ?", (user_id,)
+            )
+            conn.execute(
+                """INSERT INTO password_reset_tokens
+                   (token_hash, user_id, expires_at, created_at)
+                   VALUES (?, ?, ?, ?)""",
+                (
+                    token_hash,
+                    user_id,
+                    (now + PASSWORD_RESET_TOKEN_LIFETIME).isoformat(timespec="seconds"),
+                    now_text,
+                ),
+            )
+        conn.commit()
+    finally:
+        conn.close()
+
+    reset_url = (
+        f"{mail_config['base_url']}/#reset_token={quote(token, safe='')}"
+    )
+    try:
+        send_password_reset_email(email, reset_url, mail_config)
+    except (OSError, smtplib.SMTPException, ValueError):
+        if user_id is not None:
+            conn = get_db()
+            try:
+                conn.execute(
+                    "DELETE FROM password_reset_tokens WHERE token_hash = ?",
+                    (token_hash,),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+        app.logger.exception("Password reset email delivery failed")
+        return fail(
+            503,
+            "Could not send a password reset email right now. Please try again later.",
+        )
+    response = jsonify(
+        message="If an account exists for this address, a password reset email has been sent."
+    )
+    response.status_code = 202
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.post("/password-reset/confirm")
+def confirm_password_reset():
+    data = request.get_json(silent=True) or {}
+    token = str(data.get("token", "")).strip()
+    password = str(data.get("password", ""))
+    if not token or len(token) > 128:
+        return fail(400, "This reset link is invalid or expired. Request a new one.")
+    if not password_meets_policy(password):
+        return fail(
+            400,
+            "Password must be 8+ characters and include an uppercase letter, a number, and a special character",
+        )
+
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    now_text = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    conn = get_db()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        reset = conn.execute(
+            """SELECT user_id FROM password_reset_tokens
+               WHERE token_hash = ? AND expires_at > ?""",
+            (token_hash, now_text),
+        ).fetchone()
+        if not reset:
+            conn.rollback()
+            return fail(400, "This reset link is invalid or expired. Request a new one.")
+        conn.execute(
+            "UPDATE users SET password_hash = ? WHERE id = ?",
+            (generate_password_hash(password), reset["user_id"]),
+        )
+        conn.execute(
+            "DELETE FROM password_reset_tokens WHERE user_id = ?",
+            (reset["user_id"],),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    session.clear()
+    response = jsonify(message="Password updated. You can now sign in.")
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.get("/dashboard")
@@ -383,6 +841,7 @@ def dashboard():
         user_data["has_rate_configured"] = conn.execute(
             "SELECT 1 FROM tutor_rates WHERE tutor_id = ?", (uid,)
         ).fetchone() is not None
+        user_data["effectiveness"] = effectiveness_summary(conn, uid)
     conn.close()
     resp = jsonify(user_data)
     resp.headers["Cache-Control"] = "no-store"
@@ -1262,6 +1721,74 @@ def video_call_configuration(request_id):
     return response
 
 
+@app.get("/api/session-requests/<int:request_id>/call-messages")
+def list_video_call_messages(request_id):
+    uid = session.get("uid")
+    if not uid:
+        return fail(401, "Not authenticated")
+    conn = get_db()
+    if not get_accepted_session_request(conn, request_id, uid):
+        conn.close()
+        return fail(404, "Accepted session not found")
+    rows = conn.execute(
+        """SELECT call_messages.id, call_messages.sender_id,
+                  CASE WHEN call_messages.sender_id = ? THEN 1 ELSE 0 END AS is_own,
+                  users.full_name AS sender_name, call_messages.content,
+                  call_messages.sent_at
+           FROM call_messages
+           JOIN users ON users.id = call_messages.sender_id
+           WHERE call_messages.session_request_id = ?
+           ORDER BY call_messages.sent_at, call_messages.id""",
+        (uid, request_id),
+    ).fetchall()
+    conn.close()
+    response = jsonify(messages=[dict(row) for row in rows])
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.post("/api/session-requests/<int:request_id>/call-messages")
+def send_video_call_message(request_id):
+    uid = session.get("uid")
+    if not uid:
+        return fail(401, "Not authenticated")
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return fail(400, "Message must be a JSON object")
+    content = data.get("content")
+    if not isinstance(content, str) or not content.strip():
+        return fail(400, "Message cannot be empty")
+    content = content.strip()
+    if len(content) > MAX_MESSAGE_LENGTH:
+        return fail(400, f"Message must be {MAX_MESSAGE_LENGTH} characters or fewer")
+    conn = get_db()
+    session_request = get_accepted_session_request(conn, request_id, uid)
+    if not session_request:
+        conn.close()
+        return fail(404, "Accepted session not found")
+    cursor = conn.execute(
+        """INSERT INTO call_messages (session_request_id, sender_id, content)
+           VALUES (?, ?, ?)""",
+        (request_id, uid, content),
+    )
+    conn.commit()
+    row = conn.execute(
+        """SELECT call_messages.id, call_messages.sender_id,
+                  CASE WHEN call_messages.sender_id = ? THEN 1 ELSE 0 END AS is_own,
+                  users.full_name AS sender_name, call_messages.content,
+                  call_messages.sent_at
+           FROM call_messages
+           JOIN users ON users.id = call_messages.sender_id
+           WHERE call_messages.id = ?""",
+        (uid, cursor.lastrowid),
+    ).fetchone()
+    conn.close()
+    response = jsonify(message=dict(row))
+    response.status_code = 201
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @sock.route("/ws/calls/<int:request_id>")
 def realtime_video_call(websocket, request_id):
     user_id = session.get("uid")
@@ -1503,16 +2030,44 @@ def list_messages(conversation_id):
         conn.close()
         return fail(404, "Conversation not found")
     rows = conn.execute(
-        """SELECT messages.id, messages.sender_id, users.full_name AS sender_name,
-                  messages.content, messages.sent_at, messages.read_at
+        """SELECT messages.id, messages.sender_id,
+                  CASE WHEN messages.sender_id = ? THEN 1 ELSE 0 END AS is_own,
+                  users.full_name AS sender_name,
+                  CASE WHEN messages.image_mime_type IS NOT NULL AND messages.content = '[Image]'
+                       THEN '' ELSE messages.content END AS content,
+                  messages.image_mime_type IS NOT NULL AS has_image,
+                  messages.sent_at, messages.read_at
            FROM messages JOIN users ON users.id = messages.sender_id
            WHERE messages.conversation_id = ?
            ORDER BY messages.sent_at, messages.id""",
-        (conversation_id,),
+        (uid, conversation_id),
     ).fetchall()
     conn.close()
     response = jsonify(messages=[dict(row) for row in rows])
     response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.get("/conversations/<int:conversation_id>/messages/<int:message_id>/image")
+def get_message_image(conversation_id, message_id):
+    uid = session.get("uid")
+    if not uid:
+        return fail(401, "Not authenticated")
+    conn = get_db()
+    if not get_user_conversation(conn, conversation_id, uid):
+        conn.close()
+        return fail(404, "Conversation not found")
+    image = conn.execute(
+        """SELECT image_data, image_mime_type FROM messages
+           WHERE id = ? AND conversation_id = ? AND image_data IS NOT NULL""",
+        (message_id, conversation_id),
+    ).fetchone()
+    conn.close()
+    if not image:
+        return fail(404, "Image not found")
+    response = send_file(io.BytesIO(image["image_data"]), mimetype=image["image_mime_type"])
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
     return response
 
 
@@ -1521,15 +2076,34 @@ def send_message(conversation_id):
     uid = session.get("uid")
     if not uid:
         return fail(401, "Not authenticated")
-    data = request.get_json(silent=True)
-    if not isinstance(data, dict):
-        return fail(400, "Message must be a JSON object")
-    content = data.get("content")
-    if not isinstance(content, str) or not content.strip():
-        return fail(400, "Message cannot be empty")
+    image_file = None
+    if request.is_json:
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return fail(400, "Message must be a JSON object")
+        content = data.get("content", "")
+    else:
+        content = request.form.get("content", "")
+        image_file = request.files.get("image")
+    if not isinstance(content, str):
+        return fail(400, "Message text must be a string")
     content = content.strip()
     if len(content) > MAX_MESSAGE_LENGTH:
         return fail(400, f"Message must be {MAX_MESSAGE_LENGTH} characters or fewer")
+    image_data = None
+    image_mime_type = None
+    if image_file and image_file.filename:
+        image_data = image_file.read(MAX_CHAT_IMAGE_BYTES + 1)
+        if not image_data:
+            return fail(400, "The selected image is empty")
+        if len(image_data) > MAX_CHAT_IMAGE_BYTES:
+            return fail(413, "Images must be 4 MB or smaller")
+        image_mime_type = detect_chat_image_mime(image_data)
+        if not image_mime_type:
+            return fail(400, "Choose a JPEG, PNG, or WebP image")
+    if not content and not image_data:
+        return fail(400, "Write a message or choose an image")
+    stored_content = content or "[Image]"
 
     conn = get_db()
     conversation = get_user_conversation(conn, conversation_id, uid)
@@ -1537,16 +2111,23 @@ def send_message(conversation_id):
         conn.close()
         return fail(404, "Conversation not found")
     cursor = conn.execute(
-        "INSERT INTO messages (conversation_id, sender_id, content) VALUES (?, ?, ?)",
-        (conversation_id, uid, content),
+        """INSERT INTO messages
+           (conversation_id, sender_id, content, image_data, image_mime_type)
+           VALUES (?, ?, ?, ?, ?)""",
+        (conversation_id, uid, stored_content, image_data, image_mime_type),
     )
     conn.commit()
     row = conn.execute(
-        """SELECT messages.id, messages.sender_id, users.full_name AS sender_name,
-                  messages.content, messages.sent_at, messages.read_at
+        """SELECT messages.id, messages.sender_id,
+                  CASE WHEN messages.sender_id = ? THEN 1 ELSE 0 END AS is_own,
+                  users.full_name AS sender_name,
+                  CASE WHEN messages.image_mime_type IS NOT NULL AND messages.content = '[Image]'
+                       THEN '' ELSE messages.content END AS content,
+                  messages.image_mime_type IS NOT NULL AS has_image,
+                  messages.sent_at, messages.read_at
            FROM messages JOIN users ON users.id = messages.sender_id
            WHERE messages.id = ?""",
-        (cursor.lastrowid,),
+        (uid, cursor.lastrowid),
     ).fetchone()
     conn.close()
     recipient_id = (
@@ -1558,8 +2139,11 @@ def send_message(conversation_id):
         recipient_id,
         {"type": "new_message", "conversation_id": conversation_id},
     )
-    send_push_to_user(recipient_id, "New message", "You have a new C.R.A.I. message.")
-    send_sms_to_user(recipient_id, "You have a new C.R.A.I. message.")
+    Thread(
+        target=send_message_notifications,
+        args=(recipient_id, row["id"]),
+        daemon=True,
+    ).start()
     response = jsonify(message=dict(row))
     response.status_code = 201
     response.headers["Cache-Control"] = "no-store"
@@ -1590,4 +2174,12 @@ def mark_conversation_read(conversation_id):
 
 
 if __name__ == "__main__":
-    app.run(port=int(os.environ.get("PORT", 3000)), debug=bool(os.environ.get("FLASK_DEBUG")))
+    host = os.environ.get("HOST", "0.0.0.0")
+    port = int(os.environ.get("PORT", 3000))
+    # Listen on the local network so the development app can be opened from a
+    # phone or tablet on the same Wi-Fi network.
+    app.run(
+        host=host,
+        port=port,
+        debug=bool(os.environ.get("FLASK_DEBUG")),
+    )
