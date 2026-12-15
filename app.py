@@ -1,6 +1,7 @@
 import base64
 import hashlib
 import hmac
+from html import escape
 import io
 import json
 import math
@@ -15,6 +16,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from urllib.parse import quote, urlsplit
+from xml.etree.ElementTree import Element, SubElement, tostring
 
 from dotenv import load_dotenv
 
@@ -72,6 +74,7 @@ app.config.update(
     MAX_CONTENT_LENGTH=5 * 1024 * 1024 + 64 * 1024,
     PROFILE_PHOTO_DIR=profile_photo_dir,
     RESOURCE_STORAGE_DIR=resource_storage_dir,
+    PUBLIC_BASE_URL=os.environ.get("PUBLIC_BASE_URL", "").strip().rstrip("/"),
 )
 static_directory = os.path.realpath(app.static_folder)
 resource_directory = os.path.realpath(resource_storage_dir)
@@ -355,17 +358,134 @@ def get_or_create_session_conversation(request_id):
 
 @app.get("/")
 def index():
-    return app.send_static_file("index.html")
+    return render_index_page(
+        title="C.R.A.I. — Peer Tutoring",
+        description=(
+            "C.R.A.I. connects learners with peer tutors, tutoring subjects, "
+            "and session opportunities."
+        ),
+        canonical_url=f"{public_site_root()}/",
+    )
+
+
+def public_site_root():
+    return app.config["PUBLIC_BASE_URL"] or request.url_root.rstrip("/")
+
+
+def render_index_page(title, description, canonical_url):
+    with open(
+        os.path.join(app.static_folder, "index.html"),
+        encoding="utf-8",
+    ) as index_file:
+        document = index_file.read()
+    document = document.replace(
+        "<title>C.R.A.I. — Peer Tutoring</title>",
+        f"<title>{escape(title)}</title>",
+        1,
+    )
+    document = document.replace(
+        '<meta name="description" content="C.R.A.I. connects learners with peer tutors, '
+        'tutoring subjects, and session opportunities.">',
+        f'<meta name="description" content="{escape(description, quote=True)}">',
+        1,
+    )
+    document = document.replace(
+        '<link rel="canonical" href="/">',
+        f'<link rel="canonical" href="{escape(canonical_url, quote=True)}">',
+        1,
+    )
+    response = make_response(document)
+    response.mimetype = "text/html"
+    return response
+
+
+@app.get("/robots.txt")
+def robots_txt():
+    response = make_response(
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Disallow: /dashboard\n"
+        "Disallow: /sessions/\n"
+        f"Sitemap: {public_site_root()}/sitemap.xml\n"
+    )
+    response.mimetype = "text/plain"
+    return response
+
+
+@app.get("/sitemap.xml")
+def sitemap_xml():
+    conn = get_db()
+    tutors = conn.execute(
+        """SELECT users.id
+           FROM users
+           WHERE users.role IN ('tutor', 'both')
+             AND EXISTS (
+                 SELECT 1 FROM tutor_subjects
+                 WHERE tutor_subjects.tutor_id = users.id
+             )
+           ORDER BY users.id"""
+    ).fetchall()
+    conn.close()
+
+    sitemap = Element(
+        "urlset",
+        xmlns="http://www.sitemaps.org/schemas/sitemap/0.9",
+    )
+    homepage = SubElement(sitemap, "url")
+    SubElement(homepage, "loc").text = f"{public_site_root()}/"
+    for tutor in tutors:
+        url = SubElement(sitemap, "url")
+        SubElement(url, "loc").text = (
+            f"{public_site_root()}/tutors/{tutor['id']}/profile"
+        )
+    response = make_response(
+        tostring(sitemap, encoding="utf-8", xml_declaration=True)
+    )
+    response.mimetype = "application/xml"
+    return response
+
+
+def public_tutor_page_response(tutor_id):
+    conn = get_db()
+    tutor = conn.execute(
+        """SELECT id, full_name FROM users
+           WHERE id = ? AND role IN ('tutor', 'both')""",
+        (tutor_id,),
+    ).fetchone()
+    if not tutor:
+        conn.close()
+        return fail(404, "Tutor profile not found")
+    subjects = conn.execute(
+        """SELECT subjects.subject_name
+           FROM tutor_subjects
+           JOIN subjects ON subjects.id = tutor_subjects.subject_id
+           WHERE tutor_subjects.tutor_id = ?
+           ORDER BY subjects.subject_name COLLATE NOCASE""",
+        (tutor_id,),
+    ).fetchall()
+    conn.close()
+
+    tutor_name = tutor["full_name"]
+    subject_names = [subject["subject_name"] for subject in subjects]
+    description = f"Explore {tutor_name}'s peer tutoring profile on C.R.A.I."
+    if subject_names:
+        description += f" Subjects include {', '.join(subject_names[:5])}."
+    canonical_url = f"{public_site_root()}/tutors/{tutor_id}/profile"
+    return render_index_page(
+        title=f"{tutor_name} | C.R.A.I. Peer Tutoring",
+        description=description,
+        canonical_url=canonical_url,
+    )
 
 
 @app.get("/tutors/<int:tutor_id>")
 def public_tutor_profile_page(tutor_id):
-    return app.send_static_file("index.html")
+    return public_tutor_page_response(tutor_id)
 
 
 @app.get("/tutors/<int:tutor_id>/profile")
 def full_tutor_profile_page(tutor_id):
-    return app.send_static_file("index.html")
+    return public_tutor_page_response(tutor_id)
 
 
 @app.get("/sessions/<int:request_id>")

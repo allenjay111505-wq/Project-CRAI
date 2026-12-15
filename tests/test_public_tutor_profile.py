@@ -2,6 +2,7 @@ import os
 import tempfile
 import unittest
 import uuid
+from xml.etree import ElementTree
 
 _database_dir = tempfile.TemporaryDirectory()
 os.environ["DB_FILE"] = os.path.join(_database_dir.name, "test.db")
@@ -33,7 +34,7 @@ class PublicTutorProfileTestCase(unittest.TestCase):
                 "student_id": "TEST-1",
                 "course": "BSCS",
                 "year_level": 1,
-                "password": "password123",
+                "password": "Password123!",
                 "role": role,
             },
         )
@@ -179,6 +180,85 @@ class PublicTutorProfileTestCase(unittest.TestCase):
         learner_id = self.create_user("learner")
         self.assertEqual(self.client.get(f"/api/tutors/{learner_id}").status_code, 404)
         self.assertEqual(self.client.get("/api/tutors/99999").status_code, 404)
+        self.assertEqual(
+            self.client.get(f"/tutors/{learner_id}/profile").status_code, 404
+        )
+        self.assertEqual(
+            self.client.get("/tutors/99999/profile").status_code, 404
+        )
+
+    def test_homepage_has_search_metadata(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            b"<title>C.R.A.I. \xe2\x80\x94 Peer Tutoring</title>",
+            response.data,
+        )
+        self.assertIn(b'<meta name="description"', response.data)
+        self.assertIn(b'<link rel="canonical" href="', response.data)
+
+    def test_public_tutor_page_has_profile_specific_search_metadata(self):
+        tutor_id = self.create_user()
+        response = self.client.get(f"/tutors/{tutor_id}/profile")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            b"<title>Public Tutor | C.R.A.I. Peer Tutoring</title>",
+            response.data,
+        )
+        self.assertIn(
+            b"Explore Public Tutor&#x27;s peer tutoring profile on C.R.A.I.",
+            response.data,
+        )
+        self.assertIn(
+            f"/tutors/{tutor_id}/profile".encode(),
+            response.data,
+        )
+
+    def test_public_sitemap_lists_tutors_with_subjects_only(self):
+        tutor_id = self.create_user()
+        self.create_user("tutor", "incomplete@example.com")
+        self.create_user("learner", "learner@example.com")
+        conn = get_db()
+        subject_id = conn.execute(
+            "INSERT INTO subjects (subject_name) VALUES ('Mathematics')"
+        ).lastrowid
+        conn.execute(
+            "INSERT INTO tutor_subjects (tutor_id, subject_id) VALUES (?, ?)",
+            (tutor_id, subject_id),
+        )
+        conn.commit()
+        conn.close()
+
+        response = self.client.get("/sitemap.xml")
+        self.assertEqual(response.status_code, 200)
+        namespace = {"sitemap": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+        sitemap = ElementTree.fromstring(response.data)
+        locations = [
+            node.text
+            for node in sitemap.findall("sitemap:url/sitemap:loc", namespace)
+        ]
+        self.assertEqual(len(locations), 2)
+        self.assertTrue(any(location.endswith("/") for location in locations))
+        self.assertTrue(
+            any(f"/tutors/{tutor_id}/profile" in location for location in locations)
+        )
+
+    def test_robots_txt_points_to_sitemap_and_excludes_private_routes(self):
+        response = self.client.get("/robots.txt")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.mimetype, "text/plain")
+        self.assertIn(b"Disallow: /sessions/", response.data)
+        self.assertIn(b"Sitemap: ", response.data)
+        self.assertIn(b"/sitemap.xml", response.data)
+
+    def test_google_site_verification_file_is_served_from_site_root(self):
+        response = self.client.get("/google0cc86cfbda2ba8dc.html")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.get_data(as_text=True).strip(),
+            "google-site-verification: google0cc86cfbda2ba8dc.html",
+        )
+        response.close()
 
 
 if __name__ == "__main__":
