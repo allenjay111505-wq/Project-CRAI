@@ -9,7 +9,6 @@ import os
 import re
 import secrets
 import smtplib
-import sqlite3
 import ssl
 from threading import Thread
 import uuid
@@ -26,7 +25,7 @@ from flask import Flask, jsonify, make_response, request, send_file, session
 from flask_sock import Sock
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from db import get_db, init_db
+from db import DB_ENGINE, DatabaseError, IntegrityError, get_db, init_db
 from call_realtime import add_call_client, remove_call_client, send_call_signal
 from notifications import push_configuration, send_push_to_user, send_sms_to_user
 from quizzes import quizzes_bp
@@ -63,7 +62,11 @@ else:
     profile_photo_dir = os.path.join(
         os.path.dirname(__file__), "uploads", "profile_photos"
     )
-if APP_ENV == "production" and not os.environ.get("DB_FILE", "").strip():
+if (
+    APP_ENV == "production"
+    and DB_ENGINE == "sqlite"
+    and not os.environ.get("DB_FILE", "").strip()
+):
     raise RuntimeError("DB_FILE must point to persistent storage when APP_ENV=production")
 app.secret_key = secret_key
 app.permanent_session_lifetime = timedelta(hours=2)
@@ -390,7 +393,7 @@ def render_index_page(title, description, canonical_url):
         1,
     )
     document = document.replace(
-        '<link rel="canonical" href="/">',
+        '<link rel="canonical" href="https://crai-sooty.vercel.app/">',
         f'<link rel="canonical" href="{escape(canonical_url, quote=True)}">',
         1,
     )
@@ -508,24 +511,20 @@ def search_tutors():
     filters = ["users.role IN ('tutor', 'both')"]
     params = []
     if subject_name:
-        escaped_subject = (
-            subject_name.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        )
+        escaped_subject = subject_name.replace("!", "!!").replace("%", "!%").replace("_", "!_")
         filters.append(
             """EXISTS (
                    SELECT 1 FROM tutor_subjects AS matching_tutor_subjects
                    JOIN subjects AS matching_subjects
                      ON matching_subjects.id = matching_tutor_subjects.subject_id
                    WHERE matching_tutor_subjects.tutor_id = users.id
-                     AND matching_subjects.subject_name LIKE ? COLLATE NOCASE ESCAPE '\\'
+                     AND matching_subjects.subject_name LIKE ? COLLATE NOCASE ESCAPE '!'
                )"""
         )
         params.append(f"%{escaped_subject}%")
     if tutor_name:
-        escaped_name = (
-            tutor_name.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        )
-        filters.append("users.full_name LIKE ? COLLATE NOCASE ESCAPE '\\'")
+        escaped_name = tutor_name.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+        filters.append("users.full_name LIKE ? COLLATE NOCASE ESCAPE '!'")
         params.append(f"%{escaped_name}%")
 
     conn = get_db()
@@ -638,7 +637,7 @@ def register():
              str(d["course"]).strip(), year, generate_password_hash(password), d["role"]),
         )
         conn.commit()
-    except sqlite3.IntegrityError:
+    except IntegrityError:
         return fail(409, "Email is already registered")
     finally:
         conn.close()
@@ -939,7 +938,7 @@ def update_profile():
             session.clear()
             return fail(401, "Not authenticated")
         conn.commit()
-    except sqlite3.IntegrityError:
+    except IntegrityError:
         return fail(409, "Email is already registered")
     finally:
         conn.close()
@@ -1065,7 +1064,7 @@ def upload_profile_photo():
             "UPDATE users SET profile_photo = ? WHERE id = ?", (filename, uid)
         )
         conn.commit()
-    except sqlite3.Error:
+    except DatabaseError:
         conn.rollback()
         os.remove(photo_path)
         raise

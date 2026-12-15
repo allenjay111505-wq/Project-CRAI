@@ -260,6 +260,23 @@ class PublicTutorProfileTestCase(unittest.TestCase):
         )
         response.close()
 
+    def test_vercel_static_sitemap_and_robots_files_are_valid(self):
+        robots_path = os.path.join(app.static_folder, "robots.txt")
+        sitemap_path = os.path.join(app.static_folder, "sitemap.xml")
+        with open(robots_path, encoding="utf-8") as robots_file:
+            robots = robots_file.read()
+        sitemap = ElementTree.parse(sitemap_path).getroot()
+        namespace = {"sitemap": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+        locations = [
+            node.text
+            for node in sitemap.findall("sitemap:url/sitemap:loc", namespace)
+        ]
+        self.assertIn(
+            "Sitemap: https://crai-sooty.vercel.app/sitemap.xml",
+            robots,
+        )
+        self.assertEqual(locations, ["https://crai-sooty.vercel.app/"])
+
 
 if __name__ == "__main__":
     unittest.main()

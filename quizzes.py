@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 
 from flask import Blueprint, current_app, jsonify, request, session
 
-from db import get_db
+from db import IntegrityError, get_db
 
 quizzes_bp = Blueprint("quizzes", __name__)
 MAX_QUESTIONS_PER_TEST = 30
@@ -1293,7 +1293,7 @@ def create_session_quiz_run(session_request_id):
             (session_request_id, quiz_id),
         )
         conn.commit()
-    except sqlite3.IntegrityError:
+    except IntegrityError:
         conn.close()
         return fail(409, "This quiz is already prepared for the session")
     conn.close()
@@ -1390,7 +1390,7 @@ def start_session_quiz_run(run_id):
             (cursor.lastrowid, run_id),
         )
         conn.commit()
-    except sqlite3.IntegrityError:
+    except IntegrityError:
         conn.rollback()
         return fail(409, "This session quiz could not be started")
     finally:

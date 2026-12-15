@@ -1,9 +1,8 @@
-import sqlite3
 from datetime import date, datetime, timedelta, timezone
 
 from flask import Blueprint, jsonify, request, session
 
-from db import get_db
+from db import IntegrityError, get_db
 from notifications import send_push_to_user, send_sms_to_user
 
 session_requests_bp = Blueprint("session_requests", __name__)
@@ -309,7 +308,7 @@ def create_session_request():
         )
         conn.commit()
         request_id = cursor.lastrowid
-    except sqlite3.IntegrityError:
+    except IntegrityError:
         conn.rollback()
         return fail(409, "You already have a pending request with this tutor")
     finally:

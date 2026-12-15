@@ -1,7 +1,7 @@
 # Project C.R.A.I. — Peer Tutoring
 
 Role-based peer tutoring with tutor discovery, availability, private subject resources, source-grounded quiz drafts, session requests, messaging, and optional browser-based video calls.
-Stack: Python + Flask, SQLite (built into Python), hashed passwords (Werkzeug), signed httpOnly session cookie, and a plain HTML/CSS/JS frontend.
+Stack: Python + Flask, SQLite by default with an optional MariaDB backend for XAMPP, hashed passwords (Werkzeug), signed httpOnly session cookie, and a plain HTML/CSS/JS frontend.
 
 Tutors manage subjects and their weekly availability together in one Tutor Workspace list. Adding a subject and its first availability slot uses one save action; existing subjects can be selected to add more slots. Subjects and slots can still be removed or edited separately. A tutor must keep at least one subject.
 
@@ -21,6 +21,18 @@ The database file `crai.db` and all tables are created automatically from `schem
 Messages and conversations are stored locally in SQLite.
 New resource, quiz, assignment, attempt, and focus-indicator tables are created additively by the existing idempotent schema initialization; existing account and tutoring data is not dropped.
 
+### Use the transferred database in XAMPP
+
+SQLite remains the default for local development and automated tests. The XAMPP setup uses a separate MariaDB database so the imported `crai_local` database and original SQLite file remain unchanged.
+
+1. Start **MySQL** from the XAMPP Control Panel and make sure `.env` has the MariaDB connection values (`MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`). The default target database is `crai_mariadb`.
+2. From this project folder, run `.\.venv\Scripts\python.exe migrate_mysql.py`. This copies the transferred `crai_local` records into a new database with the MariaDB schema; it refuses to overwrite a non-empty target.
+3. Run `.\start_xampp.ps1` to launch the app against MariaDB on `http://127.0.0.1:45`. Keep XAMPP's MySQL service running. The regular `start_demo.ps1` and SQLite tests continue to use SQLite.
+
+The MariaDB schema retains the SQLite checks and defaults, and represents the SQLite partial unique index for pending session times with a generated column and unique index. Set `DB_ENGINE=mysql` and `MYSQL_DATABASE=crai_mariadb` when configuring another launcher; otherwise the application uses SQLite.
+
+For a class demo, start the app and enter `45` in VS Code's **Ports** view. Set the forwarded port visibility to **Public** to share its HTTPS Dev Tunnel address. Keep VS Code and the app running while classmates use the link. A public tunnel link is accessible to anyone who has it and is for demonstrations, not permanent production hosting.
+
 Tutors manage weekly availability by subject and time. Learners choose a subject, then select a future occurrence of one of that tutor's weekly slots. Any accepted session blocks that tutor's time slot across subjects; tutors see accepted sessions and open slots in a month calendar.
 
 At the bottom of the tutor’s **My Profile** page, a subject-per-row table shows each subject, its available days and times, and a **My learning materials** button for that subject. The button opens the subject’s materials and upload/management controls. Public tutor profiles group shared PDFs by subject. Tutor resources accept UTF-8 TXT, Markdown, PDF, and DOCX uploads up to 5 MB. Files are stored outside `public/`, use generated storage names, and are served only through permission-checked download routes. Quiz generation currently extracts readable text from TXT, Markdown, and DOCX; PDF files remain downloadable but are not supported as generation sources.
@@ -35,6 +47,12 @@ Sample logins after seeding (password `password123`): `ana@example.com` (tutor),
 | `APP_ENV` | `development` | Set to `production` to enable production configuration checks |
 | `SECRET_KEY` | Development-only key | Signs the session cookie. Required when `APP_ENV=production`; keep it private |
 | `DB_FILE` | `./crai.db` | SQLite file path |
+| `DB_ENGINE` | `sqlite` | Database backend: `sqlite` or `mysql` |
+| `MYSQL_HOST` | `127.0.0.1` | MariaDB host when `DB_ENGINE=mysql` |
+| `MYSQL_PORT` | `3306` | MariaDB port |
+| `MYSQL_USER` | `root` | MariaDB user |
+| `MYSQL_PASSWORD` | empty | MariaDB password |
+| `MYSQL_DATABASE` | `crai_mariadb` | MariaDB database used by the app |
 | `RESOURCE_STORAGE_DIR` | `./uploads/resources` | Private resource upload directory. Required to point to persistent storage in production and must not be under `public/` |
 | `PROFILE_PHOTO_DIR` | `./uploads/profile_photos` in development; defaults to `RESOURCE_STORAGE_DIR/profile_photos` in production | Profile photo directory; use persistent storage in production |
 | `GEMINI_API_KEY` | unset | Server-side Google Gemini API key. Quiz generation returns unavailable when unset |
@@ -61,7 +79,7 @@ For local Gemini setup, copy `.env.example` to `.env`, then set `GEMINI_API_KEY`
 
 Password reset uses the configured SMTP server to email a single-use link that expires after 30 minutes. Configure `PUBLIC_BASE_URL`, `SMTP_HOST`, and `SMTP_FROM_EMAIL`; add SMTP credentials if your provider requires authentication. For production, `PUBLIC_BASE_URL` must be the public HTTPS origin. Gmail users should use an app password, not their normal account password. Without valid mail settings, the reset form reports that email delivery is unavailable.
 
-The built-in secret is for local development only. Before deployment, configure a strong random `SECRET_KEY`; the app refuses to start in production without one. Production also requires `DB_FILE` and `RESOURCE_STORAGE_DIR` to be explicitly configured on persistent storage. Mount the persistent volume to contain both paths so accounts, messages, and uploaded files survive redeployments. Profile photos use `PROFILE_PHOTO_DIR` when configured; otherwise they are stored under `RESOURCE_STORAGE_DIR/profile_photos` in production.
+The built-in secret is for local development only. Before deployment, configure a strong random `SECRET_KEY`; the app refuses to start in production without one. Production with SQLite requires `DB_FILE`, and all production configurations require `RESOURCE_STORAGE_DIR` to point to persistent storage. For MariaDB, configure `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, and `MYSQL_DATABASE`. Mount persistent storage for uploaded files so they survive redeployments. Profile photos use `PROFILE_PHOTO_DIR` when configured; otherwise they are stored under `RESOURCE_STORAGE_DIR/profile_photos` in production.
 
 In development, profile photos are stored locally in `uploads/profile_photos/` and excluded from Git. In production, store them on the same persistent volume as the database and resources.
 
@@ -108,11 +126,11 @@ SMS is also off by default. To enable it, configure the Twilio variables above a
 
 The app sends notifications for new messages and session request creation or status updates. Push subscriptions and phone/SMS consent are stored per user; a user's browser push subscription can be disabled from their profile.
 
-## Search engine indexing with Tailscale Funnel
+## Search engine indexing
 
-The public `/robots.txt` and `/sitemap.xml` endpoints are generated by the app. The sitemap includes the homepage and tutor profiles that have at least one subject. Tutor profile pages provide profile-specific titles, descriptions, and canonical URLs. Set `PUBLIC_BASE_URL` to the public HTTPS Funnel URL (without a trailing slash) so these URLs use the correct hostname.
+The `public/robots.txt` and `public/sitemap.xml` files are static so they can be served directly by Vercel. The sitemap currently includes the homepage. The Flask app also generates a sitemap of tutor profiles with subjects and profile-specific metadata when its routes are used. Set `PUBLIC_BASE_URL` to the canonical public HTTPS origin (without a trailing slash) for Flask-generated URLs.
 
-To request indexing, add the Funnel URL as a URL-prefix property in Google Search Console, verify ownership using Google's HTML-tag method, and submit `/sitemap.xml`. The app and Funnel must remain reachable for Google to crawl it. Search Console verification and indexing are separate from making the site publicly reachable, and Google decides whether and when to show pages in results.
+To request indexing, add the public site URL as a URL-prefix property in Google Search Console, verify ownership using the provided HTML verification file or tag, and submit `/sitemap.xml`. Keep the deployment reachable for Google to crawl it. Search Console verification and indexing are separate from making the site publicly reachable, and Google decides whether and when to show pages in results.
 
 ## Endpoints
 

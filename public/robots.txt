@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /sessions/
+
+Sitemap: https://crai-sooty.vercel.app/sitemap.xml
